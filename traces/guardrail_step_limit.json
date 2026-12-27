@@ -1,0 +1,36 @@
+{
+  "guardrail": "step_limit",
+  "simulated_transport": false,
+  "outcome": "halted_safely",
+  "error": {
+    "error": {
+      "code": "max_chunks_exceeded",
+      "category": "budget",
+      "message": "Configuration would produce ~539 chunks, exceeding max_chunks (5). Increase chunk_size or reduce overlap.",
+      "retryable": false,
+      "details": {
+        "estimated_chunks": 539,
+        "max_chunks": 5
+      }
+    },
+    "run_id": null
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T07:51:45.411207+00:00",
+      "event_type": "limit_enforced",
+      "component": "services.chunking",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "code": "max_chunks_exceeded",
+        "category": "budget",
+        "message": "Configuration would produce ~539 chunks, exceeding max_chunks (5). Increase chunk_size or reduce overlap.",
+        "retryable": false
+      }
+    }
+  ]
+}

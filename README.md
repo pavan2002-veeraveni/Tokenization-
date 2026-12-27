@@ -101,8 +101,17 @@ Run from `backend/` using `.\.venv\Scripts\python.exe` (or activated venv):
 # Task 4 — Overlapping token-bounded chunks (50,000-word synthetic fixture)
 .\.venv\Scripts\python.exe -m app.cli chunk-text --use-fixture-50k --encoding o200k_base --chunk-size 512 --overlap 64 --persist --trace-out ..\traces\04_chunk_50k.json
 
-# Task 5 — Reproducible divergence report (English, Python code, Hindi Devanagari)
-.\.venv\Scripts\python.exe -m app.cli divergence-report --encoding o200k_base --compare-all --persist --trace-out ..\traces\05_divergence_report.json
+# Starter-compatible facade (matches Topic 1 reference tokens.py API)
+.\.venv\Scripts\python.exe tokens.py
+
+# Task 5 — Reproducible divergence report + static SVG chart + ASCII chart
+.\.venv\Scripts\python.exe -m app.cli divergence-report --encoding o200k_base --compare-all --chart-out ..\traces\05_divergence_chart.svg --ascii-chart --persist --trace-out ..\traces\05_divergence_report.json
+
+# Stretch Task — Token-budgeted agent loop showing behavior changing dynamically
+.\.venv\Scripts\python.exe -m app.cli agent-loop --encoding o200k_base --step-budget 32 --total-usd-budget 0.00005 --persist --trace-out ..\traces\06_stretch_agent_loop.json
+
+# Regenerate all guardrail-firing & stretch trace artifacts (offline mock transport)
+.\.venv\Scripts\python.exe scripts\generate_guardrail_evidence.py
 ```
 
 ### Retention & Deletion
@@ -129,22 +138,76 @@ cd ..
 backend\.venv\Scripts\python.exe scripts\secret_scan.py
 ```
 
-### Reproduced Test Output
+### Reproduced Test Output (`pytest -v`)
 
-- `pytest -v`: **`41 passed, 1 warning in 2.37s`** (warning is upstream `starlette.testclient` deprecation notice about `httpx`).
-- Covers every task with both success and invalid/boundary tests:
-  - `test_token_count.py`: 3 named encodings, empty input, compare-all, invalid encoding, pre-call budget block
-  - `test_cost_estimate.py`: `gpt-4o-mini` starter fixture (`$0.15`/`$0.60` per 1M), zero tokens, unknown model, negative/bool/float rejection, malformed pricing table rejection
-  - `test_safe_truncate.py`: multi-byte Unicode + emoji + Devanagari preservation, `max_tokens=0`, empty input, negative budget, invalid encoding
-  - `test_chunking.py`: exact & deterministic 50,000-word fixture, all 135 chunks `<= 512`, invalid size/overlap pairs, `max_chunks` guardrail
-  - `test_divergence_report.py`: English/code/Hindi measurements, 9-row cross-encoding matrix, invalid encoding
-  - `test_provider_adapter.py`: unconfigured error, transient `503` retry with capped exponential backoff, timeout retry exhaustion, non-retryable `401`, invalid/inconsistent response quarantine, secret/auth sanitizer
-  - `test_api.py`: health/meta, all 5 task endpoints, run history, non-persistence of raw `truncated_text`, submission status, cascade delete, failed-run recording
+```text
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\chinn\Downloads\tokenization\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\chinn\Downloads\tokenization\backend
+plugins: anyio-4.16.0
+collecting ... collected 46 items
+
+tests/test_agent_loop.py::test_agent_loop_changes_behavior_from_tokens_and_usd_budget PASSED [  2%]
+tests/test_agent_loop.py::test_agent_loop_enforces_step_limit PASSED     [  4%]
+tests/test_agent_loop.py::test_agent_loop_rejects_empty_goal PASSED      [  6%]
+tests/test_api.py::test_health_and_meta_endpoints PASSED                 [  8%]
+tests/test_api.py::test_all_five_task_endpoints_and_trace_history PASSED [ 10%]
+tests/test_api.py::test_api_records_failed_run_on_invalid_domain_input PASSED [ 13%]
+tests/test_chunking.py::test_50k_fixture_word_count_is_exact_and_deterministic PASSED [ 15%]
+tests/test_chunking.py::test_chunk_50k_fixture_all_chunks_within_cap PASSED [ 17%]
+tests/test_chunking.py::test_chunk_rejects_invalid_size_or_overlap[0-0] PASSED [ 19%]
+tests/test_chunking.py::test_chunk_rejects_invalid_size_or_overlap[-10-0] PASSED [ 21%]
+tests/test_chunking.py::test_chunk_rejects_invalid_size_or_overlap[100--1] PASSED [ 23%]
+tests/test_chunking.py::test_chunk_rejects_invalid_size_or_overlap[100-100] PASSED [ 26%]
+tests/test_chunking.py::test_chunk_rejects_invalid_size_or_overlap[100-150] PASSED [ 28%]
+tests/test_chunking.py::test_chunk_enforces_max_chunks_guardrail PASSED  [ 30%]
+tests/test_cost_estimate.py::test_cost_estimate_starter_fixture PASSED   [ 32%]
+tests/test_cost_estimate.py::test_cost_estimate_zero_tokens_allowed PASSED [ 34%]
+tests/test_cost_estimate.py::test_cost_estimate_rejects_unknown_model PASSED [ 36%]
+tests/test_cost_estimate.py::test_cost_estimate_rejects_invalid_values[-1-10] PASSED [ 39%]
+tests/test_cost_estimate.py::test_cost_estimate_rejects_invalid_values[10--5] PASSED [ 41%]
+tests/test_cost_estimate.py::test_cost_estimate_rejects_invalid_values[True-10] PASSED [ 43%]
+tests/test_cost_estimate.py::test_cost_estimate_rejects_invalid_values[10-1.5] PASSED [ 45%]
+tests/test_cost_estimate.py::test_pricing_table_rejects_negative_rate PASSED [ 47%]
+tests/test_divergence_report.py::test_divergence_report_measures_all_three_samples PASSED [ 50%]
+tests/test_divergence_report.py::test_divergence_report_rejects_invalid_encoding PASSED [ 52%]
+tests/test_provider_adapter.py::test_provider_not_configured_fails_without_network PASSED [ 54%]
+tests/test_provider_adapter.py::test_provider_retries_transient_503_then_succeeds PASSED [ 56%]
+tests/test_provider_adapter.py::test_provider_timeout_exhausts_bounded_retries PASSED [ 58%]
+tests/test_provider_adapter.py::test_provider_auth_error_is_not_retried PASSED [ 60%]
+tests/test_provider_adapter.py::test_provider_invalid_response_is_quarantined[bad_body0] PASSED [ 63%]
+tests/test_provider_adapter.py::test_provider_invalid_response_is_quarantined[bad_body1] PASSED [ 65%]
+tests/test_provider_adapter.py::test_provider_invalid_response_is_quarantined[bad_body2] PASSED [ 67%]
+tests/test_provider_adapter.py::test_provider_invalid_response_is_quarantined[bad_body3] PASSED [ 69%]
+tests/test_provider_adapter.py::test_sanitizer_redacts_secrets_and_auth_headers PASSED [ 71%]
+tests/test_safe_truncate.py::test_safe_truncate_respects_budget_and_unicode PASSED [ 73%]
+tests/test_safe_truncate.py::test_safe_truncate_zero_budget PASSED       [ 76%]
+tests/test_safe_truncate.py::test_safe_truncate_empty_input PASSED       [ 78%]
+tests/test_safe_truncate.py::test_safe_truncate_rejects_negative_budget PASSED [ 80%]
+tests/test_safe_truncate.py::test_safe_truncate_rejects_invalid_encoding PASSED [ 82%]
+tests/test_token_count.py::test_token_count_supports_three_encodings[o200k_base] PASSED [ 84%]
+tests/test_token_count.py::test_token_count_supports_three_encodings[cl100k_base] PASSED [ 86%]
+tests/test_token_count.py::test_token_count_supports_three_encodings[p50k_base] PASSED [ 89%]
+tests/test_token_count.py::test_token_count_empty_and_compare_all PASSED [ 91%]
+tests/test_token_count.py::test_token_count_rejects_invalid_encoding PASSED [ 93%]
+tests/test_token_count.py::test_token_count_blocks_pre_call_budget_exceeded PASSED [ 95%]
+tests/test_tokens_facade.py::test_tokens_facade_starter_functions PASSED [ 97%]
+tests/test_tokens_facade.py::test_tokens_facade_rejects_unknown_model PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\chinn\Downloads\tokenization\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 46 passed, 1 warning in 1.56s ========================
+```
 
 ### Reproduced Secret-Hygiene Check Output
 
 ```text
-Scanned 75 text/source files across repository.
+Scanned 86 text/source files across repository.
 PASS: No real secret patterns detected.
 ```
 
@@ -158,13 +221,60 @@ PASS: No real secret patterns detected.
 | 4. Overlapping chunks | 50,000-word fixture, `size=512`, `overlap=64` | 392,830 chars, 60,361 tokens, **135 chunks**, min 329 / avg 510.64 / max 512 (`all_within_cap=true`) | [`traces/04_chunk_50k.json`](traces/04_chunk_50k.json) |
 | 5. Divergence report | Disclosed English, Python, Hindi samples | See measured matrix below | [`traces/05_divergence_report.json`](traces/05_divergence_report.json) |
 
-### Task 5 Measured Divergence Matrix
+### Task 5 Measured Divergence Matrix & Charts
+
+- Static vector chart: [`traces/05_divergence_chart.svg`](traces/05_divergence_chart.svg)
+- Interactive UI chart: Recharts grouped bar chart in the frontend Task 5 panel
 
 | Sample | Chars | UTF-8 Bytes | `o200k_base` (chars/tok) | `cl100k_base` (chars/tok) | `p50k_base` (chars/tok) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | English Prose | 242 | 242 | 41 (5.902) | 41 (5.902) | 42 (5.762) |
 | Python Source Code | 297 | 297 | 72 (4.125) | 72 (4.125) | 102 (2.912) |
 | Hindi (Devanagari) | 235 | 621 | 71 (3.310) | 233 (1.009) | 376 (0.625) |
+
+```text
+Divergence Chart (o200k_base) — chars | utf8_bytes | tokens
+- English Prose (5.902 chars/tok)
+    chars  (242): ############
+    bytes  (242): ############
+    tokens ( 41): ##
+- Python Source Code (4.125 chars/tok)
+    chars  (297): ##############
+    bytes  (297): ##############
+    tokens ( 72): ###
+- Hindi (Devanagari) (3.31 chars/tok)
+    chars  (235): ###########
+    bytes  (621): ###############################
+    tokens ( 71): ###
+```
+
+### Guardrails Firing Evidence (`traces/guardrail_*.json`)
+
+Generated reproducibly via `backend/scripts/generate_guardrail_evidence.py` (offline `httpx.MockTransport` scenarios are explicitly tagged `"simulated_transport": true`).
+
+| Control | Verbatim Evidence Excerpt | Saved Trace |
+| --- | --- | --- |
+| **Step / chunk limit** | `max_chunks_exceeded`: `"Configuration would produce ~539 chunks, exceeding max_chunks (5). Increase chunk_size or reduce overlap."` | [`traces/guardrail_step_limit.json`](traces/guardrail_step_limit.json) |
+| **Timeout** | `provider_timeout`: `"Provider request timed out after 0.5s."` (events: `provider_timeout` → `provider_retry_scheduled` → `provider_timeout` → `provider_retry_scheduled` → `provider_timeout`) | [`traces/guardrail_timeout.json`](traces/guardrail_timeout.json) |
+| **Retry (exponential backoff)** | `succeeded_after_retries` after `3` attempts with `backoff_delays_seconds: [0.05, 0.1]` | [`traces/guardrail_retry_backoff.json`](traces/guardrail_retry_backoff.json) |
+| **Token budget** | `pre_call_budget_exceeded`: `"Input token count (122) exceeds pre-call budget (20). Provider call blocked."` (zero network call) | [`traces/guardrail_budget_rejected.json`](traces/guardrail_budget_rejected.json) |
+| **Output validation** | `provider_response_quarantined`: `"Provider usage totals are inconsistent (total_tokens != prompt_tokens + completion_tokens); response quarantined."` (`prompt=10, completion=2, total=999`) | [`traces/guardrail_quarantined_response.json`](traces/guardrail_quarantined_response.json) |
+| **Secret hygiene** | `scripts/secret_scan.py`: `Scanned 86 text/source files across repository. PASS: No real secret patterns detected.` | [`scripts/secret_scan.py`](scripts/secret_scan.py) |
+
+### Stretch Task — Token-Budgeted Agent Loop (`+5 bonus`)
+
+Implemented in [`backend/app/services/agent_loop.py`](backend/app/services/agent_loop.py), exposed via `python -m app.cli agent-loop` and `POST /api/v1/tasks/agent-loop`, and verified in [`traces/06_stretch_agent_loop.json`](traces/06_stretch_agent_loop.json):
+
+| Step | Original Tokens | Prepared Tokens | Action Chosen by Token Budget | Executed |
+| ---: | ---: | ---: | --- | :---: |
+| 1 | 9 | 9 | `send_full` (fits 32-token budget) | Yes |
+| 2 | 65 | 32 | `truncate_to_budget` (safe token-boundary truncation) | Yes |
+| 3 | 211 | 32 | `chunk_and_select_first` (> 3× window → overlapping chunking) | Yes |
+| 4 | 17 | 17 | `halt_budget_exceeded` (projected USD > `$0.00005`) | No |
+
+### Reference Starter Facade (`backend/tokens.py`)
+
+Exposes the exact Topic 1 starter signatures (`count_tokens`, `estimate_cost`, `truncate_to_budget`, `chunk`, `PRICES`, `ENC`) by delegating directly to `app.services.*` with zero duplicated logic. Running `python tokens.py` returns `token_count: 8`, `estimated_cost_usd_gpt_4o_mini_200_out: 0.0001212`, `truncated_to_5_tokens: "Agents budget tokens before they"`, and verified chunk stats (`all_within_cap: true`).
 
 ## Reflection (Token/Character Divergence & Implementation Tradeoffs)
 

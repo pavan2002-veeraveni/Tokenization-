@@ -86,3 +86,11 @@ Uses three fixed, versioned, fully disclosed sample constants in `REPORT_SAMPLES
 - **Capped exponential backoff retries:** `min(base * 2**attempt, max_backoff)` with `provider_max_retries=2`, `base=0.5s`, `max=4.0s` — **only** for `httpx.TimeoutException`, `httpx.RequestError`, and HTTP `{429, 500, 502, 503, 504}`.
 - **Never retried:** Validation failures, budget failures, `401`/`403` auth errors, `4xx` non-429 client errors, and invalid/quarantined provider payloads.
 - **Response quarantine:** Non-JSON responses, missing `usage`, non-integer/bool/negative token fields, or `total_tokens != prompt_tokens + completion_tokens` emit a sanitized `provider_response_quarantined` trace event and raise `ProviderResponseQuarantinedError`.
+
+---
+
+## Reference Starter Facade (`backend/tokens.py`) & Stretch Task (`agent_loop.py`)
+
+- **`backend/tokens.py`** exposes the starter brief signatures (`count_tokens`, `estimate_cost`, `truncate_to_budget`, `chunk`, `PRICES`, `ENC`) by delegating directly to `app.services.*` with zero duplicated logic.
+- **`backend/app/services/agent_loop.py`** (Stretch Task, +5 bonus) wires token counting, cost estimation, safe truncation, and overlapping chunking into a step-limited agent loop (`python -m app.cli agent-loop`, `POST /api/v1/tasks/agent-loop`) that dynamically picks `send_full`, `truncate_to_budget`, `chunk_and_select_first`, or `halt_budget_exceeded`.
+- **Guardrail trace artifacts:** `backend/scripts/generate_guardrail_evidence.py` produces all five sanitized guardrail traces under `traces/guardrail_*.json` plus `traces/06_stretch_agent_loop.json` (mocked HTTP transport scenarios are tagged `"simulated_transport": true`).

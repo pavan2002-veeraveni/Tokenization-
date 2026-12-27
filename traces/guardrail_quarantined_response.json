@@ -1,0 +1,40 @@
+{
+  "guardrail": "output_validation_quarantine",
+  "simulated_transport": true,
+  "outcome": "quarantined_invalid_payload",
+  "error": {
+    "error": {
+      "code": "provider_response_quarantined",
+      "category": "provider_invalid_response",
+      "message": "Provider usage totals are inconsistent (total_tokens != prompt_tokens + completion_tokens); response quarantined.",
+      "retryable": false,
+      "details": {
+        "prompt_tokens": 10,
+        "completion_tokens": 2,
+        "total_tokens": 999
+      }
+    },
+    "run_id": null
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T07:51:45.423430+00:00",
+      "event_type": "provider_response_quarantined",
+      "component": "providers.openai_adapter",
+      "duration_ms": 0.223,
+      "retry_count": 0,
+      "timeout_ms": 500,
+      "budget_metadata": {},
+      "details": {
+        "reason": "invalid_usage_schema",
+        "message": "Provider usage totals are inconsistent (total_tokens != prompt_tokens + completion_tokens); response quarantined.",
+        "validation_details": {
+          "prompt_tokens": 10,
+          "completion_tokens": 2,
+          "total_tokens": 999
+        }
+      }
+    }
+  ]
+}

@@ -22,9 +22,10 @@ from app.core.sanitization import summarize_text_safely
 from app.core.tracing import TraceCollector
 from app.db.repositories import purge_old_runs
 from app.db.session import get_session_factory, init_db
+from app.services.agent_loop import run_budgeted_agent_loop
 from app.services.chunking import run_chunk_text
 from app.services.cost_estimate import run_cost_estimate
-from app.services.divergence_report import run_divergence_report
+from app.services.divergence_report import render_divergence_ascii, render_divergence_svg, run_divergence_report
 from app.services.orchestrator import execute_tracked_run
 from app.services.pricing import load_pricing_table
 from app.services.safe_truncate import run_safe_truncate
@@ -124,8 +125,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep = sub.add_parser("divergence-report", help="Task 5: Measure English, code, and non-Latin divergence")
     p_rep.add_argument("--encoding", default="o200k_base", help="Primary encoding name")
     p_rep.add_argument("--compare-all", action="store_true", help="Include matrix across all supported encodings")
+    p_rep.add_argument("--chart-out", default=None, help="Write static SVG chart to path")
+    p_rep.add_argument("--ascii-chart", action="store_true", help="Print ASCII bar chart to stderr alongside JSON")
     p_rep.add_argument("--persist", action="store_true", help="Persist run and sanitized trace in DB")
     p_rep.add_argument("--trace-out", default=None, help="Write sanitized structured trace JSON to path")
+
+    # Stretch Task: Token-budgeted agent loop
+    p_agent = sub.add_parser("agent-loop", help="Stretch: Run token-budgeted agent loop demo")
+    p_agent.add_argument("--encoding", default="o200k_base", help="Encoding name")
+    p_agent.add_argument("--model", default="gpt-4o-mini", help="Pricing fixture model")
+    p_agent.add_argument("--step-budget", type=int, default=32, help="Per-step token budget")
+    p_agent.add_argument("--total-usd-budget", type=float, default=0.00005, help="Cumulative USD cap")
+    p_agent.add_argument("--max-steps", type=int, default=5, help="Hard step limit")
+    p_agent.add_argument("--persist", action="store_true", help="Persist run and sanitized trace in DB")
+    p_agent.add_argument("--trace-out", default=None, help="Write sanitized structured trace JSON to path")
 
     # Retention maintenance
     p_purge = sub.add_parser("purge-runs", help="Delete persisted runs older than N days")
@@ -235,6 +248,40 @@ def main(argv: list[str] | None = None) -> int:
                 operation=lambda c: run_divergence_report(
                     encoding_name=args.encoding,
                     compare_all_encodings=args.compare_all,
+                    trace=c,
+                ),
+            )
+            if args.chart_out:
+                chart_path = Path(args.chart_out)
+                chart_path.parent.mkdir(parents=True, exist_ok=True)
+                chart_path.write_text(render_divergence_svg(result), encoding="utf-8")
+            if args.ascii_chart:
+                print(render_divergence_ascii(result), file=sys.stderr)
+            _emit(result, trace_out=args.trace_out, trace_events=traces, run_id=run_id)
+            return 0
+
+        if args.command == "agent-loop":
+            demo_steps = [
+                "Step 1 fits cleanly inside budget.",
+                "Step 2 exceeds the single-step token budget so the agent must truncate safely on token boundaries before spending tokens. " * 2,
+                "Step 3 simulates a large document that exceeds three times the per-step budget, forcing overlapping token-bounded chunking. " * 6,
+                "Step 4 should halt before execution once the cumulative USD cap is reached.",
+            ]
+            run_id, result, traces = _run_with_optional_persistence(
+                task_type="agent_loop",
+                persist=args.persist,
+                input_summary={"planned_steps": len(demo_steps), "step_budget": args.step_budget, "total_usd_budget": args.total_usd_budget},
+                config_snapshot={"encoding_name": args.encoding, "model": args.model, "max_steps": args.max_steps},
+                encoding_name=args.encoding,
+                operation=lambda c: run_budgeted_agent_loop(
+                    goal="Execute multi-step goal within strict token and USD budgets.",
+                    steps=demo_steps,
+                    encoding_name=args.encoding,
+                    model=args.model,
+                    per_step_token_budget=args.step_budget,
+                    total_usd_budget=args.total_usd_budget,
+                    max_steps=args.max_steps,
+                    settings=settings,
                     trace=c,
                 ),
             )

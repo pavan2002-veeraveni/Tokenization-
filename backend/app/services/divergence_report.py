@@ -107,6 +107,84 @@ def _build_explanation(measurements: list[dict[str, Any]], encoding_name: str) -
     )
 
 
+def render_divergence_svg(report: dict[str, Any]) -> str:
+    """Render a clean, dependency-free SVG grouped bar chart of chars, UTF-8 bytes, and tokens."""
+    series = report["chart_series"]
+    encoding_name = report["encoding"]
+    max_val = max(
+        (max(item["characters"], item["utf8_bytes"], item["tokens"]) for item in series),
+        default=1,
+    )
+    width, height = 760, 410
+    margin_left, margin_right, margin_top, margin_bottom = 68, 32, 74, 84
+    plot_w = width - margin_left - margin_right
+    plot_h = height - margin_top - margin_bottom
+    y_max = max(100, ((max_val + 99) // 100) * 100)
+
+    def y_pos(val: float) -> float:
+        return margin_top + plot_h - (val / y_max) * plot_h
+
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="Inter, Arial, sans-serif">',
+        '  <rect width="100%" height="100%" fill="#ffffff" rx="10"/>',
+        f'  <text x="{margin_left}" y="32" font-size="18" font-weight="700" fill="#0f172a">Tokenisation Divergence ({encoding_name})</text>',
+        f'  <text x="{margin_left}" y="52" font-size="12" fill="#475569">Characters vs UTF-8 Bytes vs Tokens across English, Python Code, and Hindi (Devanagari)</text>',
+    ]
+
+    # Grid lines & Y-axis ticks
+    for step in range(5):
+        val = int(y_max * step / 4)
+        y = y_pos(val)
+        lines.append(f'  <line x1="{margin_left}" y1="{y:.1f}" x2="{width - margin_right}" y2="{y:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+        lines.append(f'  <text x="{margin_left - 10}" y="{y + 4:.1f}" text-anchor="end" font-size="11" fill="#64748b">{val}</text>')
+
+    # Grouped bars
+    colors = [("characters", "Characters", "#64748b"), ("utf8_bytes", "UTF-8 Bytes", "#4338ca"), ("tokens", "Tokens", "#0f766e")]
+    group_w = plot_w / max(len(series), 1)
+    bar_w = 42
+    gap = 10
+    total_bars_w = len(colors) * bar_w + (len(colors) - 1) * gap
+
+    for idx, item in enumerate(series):
+        group_center = margin_left + group_w * idx + group_w / 2
+        start_x = group_center - total_bars_w / 2
+        for b_idx, (key, _label, color) in enumerate(colors):
+            val = item[key]
+            x = start_x + b_idx * (bar_w + gap)
+            y = y_pos(val)
+            h = (margin_top + plot_h) - y
+            lines.append(f'  <rect x="{x:.1f}" y="{y:.1f}" width="{bar_w}" height="{h:.1f}" fill="{color}" rx="4"/>')
+            lines.append(f'  <text x="{x + bar_w / 2:.1f}" y="{y - 6:.1f}" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">{val}</text>')
+
+        lines.append(f'  <text x="{group_center:.1f}" y="{margin_top + plot_h + 24}" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">{item["label"]}</text>')
+        lines.append(f'  <text x="{group_center:.1f}" y="{margin_top + plot_h + 41}" text-anchor="middle" font-size="11" fill="#64748b">{item["chars_per_token"]} chars/token</text>')
+
+    # Legend
+    lx = margin_left
+    ly = height - 20
+    for _key, label, color in colors:
+        lines.append(f'  <rect x="{lx}" y="{ly - 10}" width="12" height="12" fill="{color}" rx="2"/>')
+        lines.append(f'  <text x="{lx + 18}" y="{ly}" font-size="12" fill="#334155">{label}</text>')
+        lx += 125
+
+    lines.append("</svg>")
+    return "\n".join(lines) + "\n"
+
+
+def render_divergence_ascii(report: dict[str, Any]) -> str:
+    """Render a compact ASCII bar chart suitable for terminal evidence logs."""
+    lines = [f"Divergence Chart ({report['encoding']}) — chars | utf8_bytes | tokens"]
+    for item in report["chart_series"]:
+        c_bar = "#" * max(1, item["characters"] // 20)
+        b_bar = "#" * max(1, item["utf8_bytes"] // 20)
+        t_bar = "#" * max(1, item["tokens"] // 20)
+        lines.append(f"- {item['label']} ({item['chars_per_token']} chars/tok)")
+        lines.append(f"    chars  ({item['characters']:>3}): {c_bar}")
+        lines.append(f"    bytes  ({item['utf8_bytes']:>3}): {b_bar}")
+        lines.append(f"    tokens ({item['tokens']:>3}): {t_bar}")
+    return "\n".join(lines)
+
+
 def run_divergence_report(
     *,
     encoding_name: str = DEFAULT_ENCODING,

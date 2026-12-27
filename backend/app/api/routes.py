@@ -10,6 +10,7 @@ from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Session
 
 from app.api.schemas import (
+    AgentLoopRequest,
     ChunkTextRequest,
     CostEstimateRequest,
     DeleteResponse,
@@ -35,6 +36,7 @@ from app.db.repositories import (
     purge_old_runs,
 )
 from app.db.session import get_db
+from app.services.agent_loop import run_budgeted_agent_loop
 from app.services.chunking import run_chunk_text
 from app.services.cost_estimate import run_cost_estimate
 from app.services.divergence_report import run_divergence_report
@@ -368,6 +370,53 @@ def api_divergence_report(
     return TaskRunResponse(
         run_id=run_id,
         task_type="divergence_report",
+        status="succeeded",
+        result=result,
+        traces=[TraceEventSchema(**t) for t in traces],
+    )
+
+
+@router.post("/tasks/agent-loop", response_model=TaskRunResponse, tags=["stretch"])
+def api_agent_loop(
+    payload: AgentLoopRequest,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> TaskRunResponse:
+    run_id, result, traces = execute_tracked_run(
+        db=db,
+        task_type="agent_loop",
+        input_summary={
+            "goal_char_count": len(payload.goal),
+            "planned_steps": len(payload.steps),
+            "per_step_token_budget": payload.per_step_token_budget,
+            "total_usd_budget": payload.total_usd_budget,
+            "max_steps": payload.max_steps,
+        },
+        config_snapshot={
+            "encoding_name": payload.encoding_name,
+            "model": payload.model,
+            "per_step_token_budget": payload.per_step_token_budget,
+            "total_usd_budget": payload.total_usd_budget,
+            "max_steps": payload.max_steps,
+        },
+        encoding_name=payload.encoding_name,
+        operation=lambda collector: run_budgeted_agent_loop(
+            goal=payload.goal,
+            steps=payload.steps,
+            encoding_name=payload.encoding_name,
+            model=payload.model,
+            per_step_token_budget=payload.per_step_token_budget,
+            expected_output_tokens_per_step=payload.expected_output_tokens_per_step,
+            total_usd_budget=payload.total_usd_budget,
+            max_steps=payload.max_steps,
+            settings=settings,
+            trace=collector,
+        ),
+        settings=settings,
+    )
+    return TaskRunResponse(
+        run_id=run_id,
+        task_type="agent_loop",
         status="succeeded",
         result=result,
         traces=[TraceEventSchema(**t) for t in traces],

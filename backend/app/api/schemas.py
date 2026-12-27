@@ -53,6 +53,17 @@ class DivergenceReportRequest(StrictRequest):
     compare_all_encodings: bool = Field(default=True, description="Include matrix across all supported encodings.")
 
 
+class AgentLoopRequest(StrictRequest):
+    goal: str = Field(..., min_length=1, description="Goal description for the token-budgeted agent loop.")
+    steps: list[str] = Field(..., min_length=1, max_length=20, description="Ordered context payloads per step.")
+    encoding_name: str = Field(default="o200k_base", description="Named tiktoken encoding.")
+    model: str = Field(default="gpt-4o-mini", description="Configured pricing model ID.")
+    per_step_token_budget: int = Field(default=40, strict=True, ge=1)
+    expected_output_tokens_per_step: int = Field(default=25, strict=True, ge=0)
+    total_usd_budget: float = Field(default=0.0001, ge=0.0)
+    max_steps: int = Field(default=5, strict=True, ge=1, le=50)
+
+
 class TraceEventSchema(BaseModel):
     sequence: int
     timestamp: str

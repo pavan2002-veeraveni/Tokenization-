@@ -1,0 +1,93 @@
+{
+  "guardrail": "timeout",
+  "simulated_transport": true,
+  "outcome": "timed_out_after_bounded_retries",
+  "error": {
+    "error": {
+      "code": "provider_timeout",
+      "category": "provider_transient",
+      "message": "Provider request timed out after 0.5s.",
+      "retryable": true,
+      "details": {
+        "attempt": 3,
+        "timeout_seconds": 0.5
+      }
+    },
+    "run_id": null
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T07:51:45.414474+00:00",
+      "event_type": "provider_timeout",
+      "component": "providers.openai_adapter",
+      "duration_ms": 0.245,
+      "retry_count": 0,
+      "timeout_ms": 500,
+      "budget_metadata": {},
+      "details": {
+        "attempt": 1,
+        "max_attempts": 3,
+        "model": "gpt-4o-mini"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-12-27T07:51:45.414522+00:00",
+      "event_type": "provider_retry_scheduled",
+      "component": "providers.openai_adapter",
+      "duration_ms": null,
+      "retry_count": 1,
+      "timeout_ms": 500,
+      "budget_metadata": {},
+      "details": {
+        "backoff_seconds": 0.05,
+        "reason": "timeout"
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2026-12-27T07:51:45.414700+00:00",
+      "event_type": "provider_timeout",
+      "component": "providers.openai_adapter",
+      "duration_ms": 0.15,
+      "retry_count": 1,
+      "timeout_ms": 500,
+      "budget_metadata": {},
+      "details": {
+        "attempt": 2,
+        "max_attempts": 3,
+        "model": "gpt-4o-mini"
+      }
+    },
+    {
+      "sequence": 4,
+      "timestamp": "2026-12-27T07:51:45.414726+00:00",
+      "event_type": "provider_retry_scheduled",
+      "component": "providers.openai_adapter",
+      "duration_ms": null,
+      "retry_count": 2,
+      "timeout_ms": 500,
+      "budget_metadata": {},
+      "details": {
+        "backoff_seconds": 0.1,
+        "reason": "timeout"
+      }
+    },
+    {
+      "sequence": 5,
+      "timestamp": "2026-12-27T07:51:45.414848+00:00",
+      "event_type": "provider_timeout",
+      "component": "providers.openai_adapter",
+      "duration_ms": 0.099,
+      "retry_count": 2,
+      "timeout_ms": 500,
+      "budget_metadata": {},
+      "details": {
+        "attempt": 3,
+        "max_attempts": 3,
+        "model": "gpt-4o-mini"
+      }
+    }
+  ]
+}

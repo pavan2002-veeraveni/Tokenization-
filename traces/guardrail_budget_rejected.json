@@ -1,0 +1,59 @@
+{
+  "guardrail": "token_budget",
+  "simulated_transport": false,
+  "outcome": "rejected_before_network_call",
+  "error": {
+    "error": {
+      "code": "pre_call_budget_exceeded",
+      "category": "budget",
+      "message": "Input token count (122) exceeds pre-call budget (20). Provider call blocked.",
+      "retryable": false,
+      "details": {
+        "token_count": 122,
+        "max_input_tokens_budget": 20
+      }
+    },
+    "run_id": null
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T07:51:45.421208+00:00",
+      "event_type": "local_token_count",
+      "component": "services.token_count",
+      "duration_ms": 0.043,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "max_input_tokens_budget": 20,
+        "local_token_count": 122,
+        "within_budget": false
+      },
+      "details": {
+        "encoding": "o200k_base",
+        "char_count": 880,
+        "byte_count": 880,
+        "word_count": 120,
+        "token_count": 122,
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-12-27T07:51:45.421264+00:00",
+      "event_type": "budget_rejected",
+      "component": "services.token_count",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "max_input_tokens_budget": 20,
+        "local_token_count": 122,
+        "within_budget": false
+      },
+      "details": {
+        "reason": "Pre-call input token budget exceeded; provider call blocked."
+      }
+    }
+  ]
+}
