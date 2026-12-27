@@ -28,7 +28,8 @@ frontend/.vite/
 backend/.env
 frontend/.env
 
-# OS / Editor
+# OS / Editor / Vercel
 .DS_Store
 Thumbs.db
 *.log
+.vercel

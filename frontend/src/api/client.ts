@@ -13,7 +13,9 @@ import type {
   TokenCountResult,
 } from '../types/api';
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:8000';
+const configuredBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/$/, '');
+const BASE_URL =
+  configuredBaseUrl || (import.meta.env.PROD ? '' : 'http://localhost:8000');
 
 export class ApiClientError extends Error {
   public readonly status: number;

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 from typing import List
 
@@ -11,6 +12,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PRICING_PATH = BACKEND_ROOT / "app" / "config" / "pricing.json"
+_IS_VERCEL = bool(os.environ.get("VERCEL"))
+if _IS_VERCEL:
+    os.environ.setdefault("TIKTOKEN_CACHE_DIR", "/tmp/tiktoken-cache")
+_DEFAULT_SQLITE_URL = (
+    "sqlite:////tmp/tokenization_assessment.db"
+    if _IS_VERCEL
+    else f"sqlite:///{(BACKEND_ROOT / 'tokenization_assessment.db').as_posix()}"
+)
 
 
 class Settings(BaseSettings):
@@ -29,7 +38,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     # Database
-    database_url: str = f"sqlite:///{(BACKEND_ROOT / 'tokenization_assessment.db').as_posix()}"
+    database_url: str = _DEFAULT_SQLITE_URL
 
     # CORS
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
