@@ -33,6 +33,7 @@ concurrency:
 env:
   PYTHON_VERSION: "3.13"
   NODE_VERSION: "24"
+  TIKTOKEN_CACHE_DIR: /tmp/tiktoken-cache
   REGISTRY: ghcr.io
 
 jobs:
@@ -59,8 +60,6 @@ jobs:
     name: Backend Tests, Migrations & CLI
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken-cache
     defaults:
       run:
         working-directory: backend
@@ -150,7 +149,6 @@ jobs:
       run:
         working-directory: backend
     env:
-      TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken-cache
       DATABASE_URL: postgresql+psycopg://tokenization:ci_ephemeral_password@127.0.0.1:5432/tokenization_ci
       OPENAI_API_KEY: ""
       PERSIST_RAW_TEXT: "false"
