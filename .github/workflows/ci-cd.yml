@@ -33,10 +33,7 @@ concurrency:
 env:
   PYTHON_VERSION: "3.13"
   NODE_VERSION: "24"
-  TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken-cache
   REGISTRY: ghcr.io
-  BACKEND_IMAGE_NAME: ${{ github.repository }}/tokenization-backend
-  FRONTEND_IMAGE_NAME: ${{ github.repository }}/tokenization-frontend
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -62,6 +59,8 @@ jobs:
     name: Backend Tests, Migrations & CLI
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken-cache
     defaults:
       run:
         working-directory: backend
@@ -151,6 +150,7 @@ jobs:
       run:
         working-directory: backend
     env:
+      TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken-cache
       DATABASE_URL: postgresql+psycopg://tokenization:ci_ephemeral_password@127.0.0.1:5432/tokenization_ci
       OPENAI_API_KEY: ""
       PERSIST_RAW_TEXT: "false"
@@ -343,11 +343,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Normalize lowercase GHCR image names
+        id: images
+        run: |
+          REPO_LOWER="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
+          echo "backend=${{ env.REGISTRY }}/${REPO_LOWER}/tokenization-backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=${{ env.REGISTRY }}/${REPO_LOWER}/tokenization-frontend" >> "$GITHUB_OUTPUT"
+
       - name: Compute backend image tags
         id: meta-backend
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}
+          images: ${{ steps.images.outputs.backend }}
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
@@ -370,7 +377,7 @@ jobs:
         id: meta-frontend
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}
+          images: ${{ steps.images.outputs.frontend }}
           tags: |
             type=ref,event=branch
             type=semver,pattern={{version}}
@@ -397,8 +404,8 @@ jobs:
             echo ""
             echo "| Service | Image | Digest |"
             echo "| --- | --- | --- |"
-            echo "| Backend | \`${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}\` | \`${{ steps.build-backend.outputs.digest }}\` |"
-            echo "| Frontend | \`${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}\` | \`${{ steps.build-frontend.outputs.digest }}\` |"
+            echo "| Backend | \`${{ steps.images.outputs.backend }}\` | \`${{ steps.build-backend.outputs.digest }}\` |"
+            echo "| Frontend | \`${{ steps.images.outputs.frontend }}\` | \`${{ steps.build-frontend.outputs.digest }}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy-staging:
