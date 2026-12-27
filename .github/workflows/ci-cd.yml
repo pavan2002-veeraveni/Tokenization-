@@ -344,9 +344,9 @@ jobs:
       - name: Normalize lowercase GHCR image names
         id: images
         run: |
-          REPO_LOWER="$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')"
-          echo "backend=${{ env.REGISTRY }}/${REPO_LOWER}/tokenization-backend" >> "$GITHUB_OUTPUT"
-          echo "frontend=${{ env.REGISTRY }}/${REPO_LOWER}/tokenization-frontend" >> "$GITHUB_OUTPUT"
+          OWNER_LOWER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]' | sed 's/[-_]*$//')"
+          echo "backend=${{ env.REGISTRY }}/${OWNER_LOWER}/tokenization-backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=${{ env.REGISTRY }}/${OWNER_LOWER}/tokenization-frontend" >> "$GITHUB_OUTPUT"
 
       - name: Compute backend image tags
         id: meta-backend
