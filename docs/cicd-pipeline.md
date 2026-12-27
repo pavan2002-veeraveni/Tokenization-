@@ -37,11 +37,11 @@ flowchart LR
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Pull request to `main` | Yes | No | No | No | No |
 | Push to `develop` | Yes | No | No | No | No |
-| Push to `main` | Yes | Yes | Yes | No | No |
-| Push tag `v*.*.*` | Yes | Yes | No | Yes | Yes |
+| Push to `main` | Yes | Yes | Yes | Yes | Yes (`build-<run>-<sha>`) |
+| Push tag `v*.*.*` | Yes | Yes | No | Yes | Yes (`v*.*.*`) |
 | Manual dispatch (`none`) | Yes | No | No | No | No |
-| Manual dispatch (`staging`) | Yes | Yes | Yes | No | No |
-| Manual dispatch (`production`) | Yes | Yes | No | Yes | No |
+| Manual dispatch (`staging`) | Yes | Yes | Yes | No | Yes |
+| Manual dispatch (`production`) | Yes | Yes | No | Yes | Yes |
 
 ## Jobs in `ci-cd.yml`
 
