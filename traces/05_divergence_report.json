@@ -1,0 +1,94 @@
+{
+  "run_id": "21677a16-a7d9-4dca-80f7-314c7126f4f3",
+  "task_type": "divergence_report",
+  "result_summary": {
+    "task_type": "divergence_report",
+    "encoding": "o200k_base",
+    "chart_series": [
+      {
+        "sample_id": "english",
+        "label": "English Prose",
+        "characters": 242,
+        "utf8_bytes": 242,
+        "tokens": 41,
+        "chars_per_token": 5.902,
+        "tokens_per_char": 0.1694
+      },
+      {
+        "sample_id": "source_code",
+        "label": "Python Source Code",
+        "characters": 297,
+        "utf8_bytes": 297,
+        "tokens": 72,
+        "chars_per_token": 4.125,
+        "tokens_per_char": 0.2424
+      },
+      {
+        "sample_id": "non_latin",
+        "label": "Hindi (Devanagari)",
+        "characters": 235,
+        "utf8_bytes": 621,
+        "tokens": 71,
+        "chars_per_token": 3.31,
+        "tokens_per_char": 0.3021
+      }
+    ],
+    "explanation": "Under o200k_base, English prose averages 5.902 characters/token (41 tokens for 242 chars), while Python source code averages 4.125 characters/token (72 tokens for 297 chars, 1.43x the tokens/char of English) due to indentation, punctuation, and snake_case identifiers. The Hindi (Devanagari) sample averages 3.31 characters/token (71 tokens for 235 chars and 621 UTF-8 bytes — 1.78x the tokens/char of English). This divergence shows why character-based heuristics systematically misestimate context budgets and costs for code and non-Latin scripts.",
+    "sample_disclosure": "All three sample texts (English prose, Python source code, Hindi Devanagari) are fixed, versioned constants in backend/app/services/divergence_report.py and returned verbatim in the `measurements[].sample_text` field.",
+    "duration_ms": 990.799
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T06:20:15.391324+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "divergence_report",
+        "encoding": "o200k_base",
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-12-27T06:20:16.382282+00:00",
+      "event_type": "divergence_report_generated",
+      "component": "services.divergence_report",
+      "duration_ms": 990.799,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "encoding": "o200k_base",
+        "samples_measured": [
+          "english",
+          "source_code",
+          "non_latin"
+        ],
+        "encodings_in_matrix": [
+          "o200k_base",
+          "cl100k_base",
+          "p50k_base"
+        ],
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2026-12-27T06:20:16.382446+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 990.995,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "divergence_report"
+      }
+    }
+  ]
+}

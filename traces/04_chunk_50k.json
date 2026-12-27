@@ -1,0 +1,85 @@
+{
+  "run_id": "8ed95b7d-afcb-45a2-a9af-b108f2760500",
+  "task_type": "chunk_text",
+  "result_summary": {
+    "task_type": "chunk_text",
+    "encoding": "o200k_base",
+    "source_kind": "synthetic_50000_word_fixture",
+    "source_sha256_prefix": "607ab5ed79181192",
+    "raw_text_persisted": false,
+    "chunk_size": 512,
+    "overlap": 64,
+    "step_size": 448,
+    "total_words": 50000,
+    "total_chars": 392830,
+    "total_tokens": 60361,
+    "chunk_count": 135,
+    "min_chunk_tokens": 329,
+    "max_chunk_tokens": 512,
+    "avg_chunk_tokens": 510.64,
+    "all_within_cap": true,
+    "roundtrip_trims": 0,
+    "chunks_list_truncated": true,
+    "total_chunks_verified": 135,
+    "duration_ms": 689.443
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T06:20:11.127497+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "chunk_text",
+        "encoding": "o200k_base",
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-12-27T06:20:11.817079+00:00",
+      "event_type": "chunking_completed",
+      "component": "services.chunking",
+      "duration_ms": 689.443,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "chunk_size_cap": 512,
+        "overlap": 64,
+        "max_chunks": 2000,
+        "chunk_count": 135,
+        "all_within_cap": true
+      },
+      "details": {
+        "encoding": "o200k_base",
+        "source_kind": "synthetic_50000_word_fixture",
+        "total_words": 50000,
+        "total_chars": 392830,
+        "total_tokens": 60361,
+        "step_size": 448,
+        "min_chunk_tokens": 329,
+        "max_chunk_tokens": 512,
+        "roundtrip_trims": 0,
+        "raw_fixture_persisted": false,
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2026-12-27T06:20:11.818128+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 690.515,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "chunk_text"
+      }
+    }
+  ]
+}

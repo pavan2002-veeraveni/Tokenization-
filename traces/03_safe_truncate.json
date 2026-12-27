@@ -1,0 +1,72 @@
+{
+  "run_id": "20f6d5fa-f4d3-48d7-bd54-f64c3dec0fee",
+  "task_type": "safe_truncate",
+  "result_summary": {
+    "task_type": "safe_truncate",
+    "encoding": "o200k_base",
+    "max_tokens": 10,
+    "original_char_count": 81,
+    "original_token_count": 17,
+    "output_char_count": 64,
+    "output_token_count": 10,
+    "was_truncated": true,
+    "within_budget": true,
+    "unicode_valid": true,
+    "roundtrip_adjustment_steps": 0,
+    "note": "Sliced strictly on BPE token boundaries and decoded via tiktoken. Valid UTF-8 Unicode is preserved without cutting bytes; token boundaries are not guaranteed to align with human word boundaries.",
+    "duration_ms": 608.05
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T06:20:06.810974+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "safe_truncate",
+        "encoding": "o200k_base",
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-12-27T06:20:07.419190+00:00",
+      "event_type": "safe_truncate_completed",
+      "component": "services.safe_truncate",
+      "duration_ms": 608.05,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "max_tokens": 10,
+        "original_tokens": 17,
+        "output_tokens": 10,
+        "within_budget": true
+      },
+      "details": {
+        "encoding": "o200k_base",
+        "was_truncated": true,
+        "unicode_valid": true,
+        "roundtrip_adjustment_steps": 0,
+        "byte_sliced": false,
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2026-12-27T06:20:07.419401+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 608.261,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "safe_truncate"
+      }
+    }
+  ]
+}

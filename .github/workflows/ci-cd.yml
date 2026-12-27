@@ -1,0 +1,503 @@
+name: Full-Stack CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target_environment:
+        description: Optional deployment target after CI and image publish
+        required: true
+        type: choice
+        default: staging
+        options:
+          - none
+          - staging
+          - production
+      api_base_url:
+        description: Public backend API base URL baked into the frontend bundle
+        required: false
+        type: string
+        default: http://localhost:8000
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_VERSION: "3.13"
+  NODE_VERSION: "24"
+  TIKTOKEN_CACHE_DIR: ${{ runner.temp }}/tiktoken-cache
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE_NAME: ${{ github.repository }}/tokenization-backend
+  FRONTEND_IMAGE_NAME: ${{ github.repository }}/tokenization-frontend
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # CI Stage — runs on every push, PR, tag, and manual dispatch
+  # ---------------------------------------------------------------------------
+  secret-scan:
+    name: Secret Hygiene Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run secret-hygiene scanner
+        run: python scripts/secret_scan.py
+
+  backend-test:
+    name: Backend Tests, Migrations & CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Restore tiktoken vocabulary cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.TIKTOKEN_CACHE_DIR }}
+          key: tiktoken-v1-o200k-cl100k-p50k
+
+      - name: Install exact pinned backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Pre-warm tiktoken encodings
+        run: |
+          mkdir -p "$TIKTOKEN_CACHE_DIR"
+          python -c "import tiktoken; [tiktoken.get_encoding(e) for e in ('o200k_base', 'cl100k_base', 'p50k_base')]"
+
+      - name: Verify Alembic migration round-trip (SQLite)
+        env:
+          DATABASE_URL: sqlite:///./ci_migration_check.db
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          rm -f ci_migration_check.db
+
+      - name: Run automated pytest suite (offline)
+        env:
+          OPENAI_API_KEY: ""
+          PERSIST_RAW_TEXT: "false"
+        run: pytest -v
+
+      - name: Run all 5 CLI tasks and export sanitized traces
+        env:
+          DATABASE_URL: sqlite:///./ci_cli_evidence.db
+          OPENAI_API_KEY: ""
+          PERSIST_RAW_TEXT: "false"
+        run: |
+          alembic upgrade head
+          mkdir -p ci_traces
+          python -m app.cli token-count --text "Tokenisation converts Unicode text into integer subword IDs." --encoding o200k_base --compare-all --persist --trace-out ci_traces/01_token_count.json
+          python -m app.cli cost-estimate --model gpt-4o-mini --input-tokens 250000 --output-tokens 50000 --persist --trace-out ci_traces/02_cost_estimate.json
+          python -m app.cli safe-truncate --text "Safe truncation slices on token boundaries and preserves Unicode 🚀 नमस्ते दुनिया!" --max-tokens 10 --encoding o200k_base --persist --trace-out ci_traces/03_safe_truncate.json
+          python -m app.cli chunk-text --use-fixture-50k --encoding o200k_base --chunk-size 512 --overlap 64 --persist --trace-out ci_traces/04_chunk_50k.json
+          python -m app.cli divergence-report --encoding o200k_base --compare-all --persist --trace-out ci_traces/05_divergence_report.json
+          rm -f ci_cli_evidence.db
+
+      - name: Upload CI trace evidence artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-sanitized-traces
+          path: backend/ci_traces/*.json
+          retention-days: 14
+
+  backend-postgres:
+    name: PostgreSQL Integration & Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tokenization
+          POSTGRES_PASSWORD: ci_ephemeral_password
+          POSTGRES_DB: tokenization_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tokenization -d tokenization_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: postgresql+psycopg://tokenization:ci_ephemeral_password@127.0.0.1:5432/tokenization_ci
+      OPENAI_API_KEY: ""
+      PERSIST_RAW_TEXT: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Restore tiktoken vocabulary cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.TIKTOKEN_CACHE_DIR }}
+          key: tiktoken-v1-o200k-cl100k-p50k
+
+      - name: Install exact pinned backend dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify Alembic migration round-trip (PostgreSQL 16)
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+      - name: Live FastAPI smoke test against PostgreSQL 16
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:8000/api/v1/health > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          python - <<'PY'
+          import httpx
+          with httpx.Client(base_url="http://127.0.0.1:8000", timeout=10.0) as c:
+              h = c.get("/api/v1/health")
+              assert h.status_code == 200, h.text
+              body = h.json()
+              assert body["status"] == "ok", body
+              assert body["database"]["dialect"] == "postgresql", body
+              assert body["persist_raw_text"] is False, body
+              assert body["provider_configured"] is False, body
+
+              r1 = c.post("/api/v1/tasks/token-count", json={"text": "Postgres CI check", "encoding_name": "o200k_base", "include_all_encodings": True})
+              assert r1.status_code == 200, r1.text
+              run_id = r1.json()["run_id"]
+
+              r2 = c.post("/api/v1/tasks/cost-estimate", json={"model": "gpt-4o-mini", "input_tokens": 1000, "output_tokens": 250})
+              assert r2.status_code == 200, r2.text
+              assert r2.json()["result"]["is_estimate"] is True
+
+              r3 = c.get(f"/api/v1/runs/{run_id}/traces")
+              assert r3.status_code == 200 and len(r3.json()["traces"]) >= 2
+
+              d = c.delete(f"/api/v1/runs/{run_id}")
+              assert d.status_code == 200 and d.json()["deleted"] is True
+              print("PostgreSQL smoke test PASSED")
+          PY
+
+  frontend-ci:
+    name: Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install exact frontend dependencies
+        run: npm ci
+
+      - name: Typecheck TypeScript
+        run: npm run typecheck
+
+      - name: Build production bundle
+        env:
+          VITE_API_BASE_URL: http://localhost:8000
+        run: npm run build
+
+      - name: Upload frontend dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 14
+
+  docker-build:
+    name: Docker Build & Compose Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [secret-scan, backend-test, backend-postgres, frontend-ci]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml syntax
+        run: docker compose config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend container image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: false
+          tags: tokenization-backend:ci
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build frontend container image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: false
+          build-args: VITE_API_BASE_URL=http://localhost:8000
+          tags: tokenization-frontend:ci
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  ci-summary:
+    name: CI Status Gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [secret-scan, backend-test, backend-postgres, frontend-ci, docker-build]
+    steps:
+      - name: Check all CI jobs passed
+        run: |
+          echo "secret-scan:      ${{ needs.secret-scan.result }}"
+          echo "backend-test:     ${{ needs.backend-test.result }}"
+          echo "backend-postgres: ${{ needs.backend-postgres.result }}"
+          echo "frontend-ci:      ${{ needs.frontend-ci.result }}"
+          echo "docker-build:     ${{ needs.docker-build.result }}"
+          if [[ "${{ needs.secret-scan.result }}" != "success" || \
+                "${{ needs.backend-test.result }}" != "success" || \
+                "${{ needs.backend-postgres.result }}" != "success" || \
+                "${{ needs.frontend-ci.result }}" != "success" || \
+                "${{ needs.docker-build.result }}" != "success" ]]; then
+            echo "CI gate FAILED."
+            exit 1
+          fi
+          echo "CI gate PASSED."
+
+  # ---------------------------------------------------------------------------
+  # CD & Release Stage — runs only after CI Status Gate succeeds
+  # ---------------------------------------------------------------------------
+  publish-images:
+    name: Build & Push Images (GHCR)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [ci-summary]
+    if: |
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) ||
+      (github.event_name == 'workflow_dispatch' && inputs.target_environment != 'none')
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      backend_digest: ${{ steps.build-backend.outputs.digest }}
+      frontend_digest: ${{ steps.build-frontend.outputs.digest }}
+      image_tag: ${{ steps.meta-backend.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute backend image tags
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push backend image
+        id: build-backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Compute frontend image tags
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build and push frontend image
+        id: build-frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: VITE_API_BASE_URL=${{ inputs.api_base_url || vars.PUBLIC_API_BASE_URL || 'http://localhost:8000' }}
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: Write published image summary
+        run: |
+          {
+            echo "### Published Container Images"
+            echo ""
+            echo "| Service | Image | Digest |"
+            echo "| --- | --- | --- |"
+            echo "| Backend | \`${{ env.REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}\` | \`${{ steps.build-backend.outputs.digest }}\` |"
+            echo "| Frontend | \`${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}\` | \`${{ steps.build-frontend.outputs.digest }}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [publish-images]
+    if: |
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target_environment == 'staging')
+    environment:
+      name: staging
+    steps:
+      - name: Trigger staging deploy webhook (if configured)
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.STAGING_DEPLOY_WEBHOOK_URL }}
+          BACKEND_DIGEST: ${{ needs.publish-images.outputs.backend_digest }}
+          FRONTEND_DIGEST: ${{ needs.publish-images.outputs.frontend_digest }}
+          IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "STAGING_DEPLOY_WEBHOOK_URL secret is not configured; images are published to GHCR and ready for pull."
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"environment\":\"staging\",\"tag\":\"$IMAGE_TAG\",\"backend_digest\":\"$BACKEND_DIGEST\",\"frontend_digest\":\"$FRONTEND_DIGEST\"}"
+          echo "Staging deploy hook triggered successfully."
+
+      - name: Post-deploy health probe (if STAGING_HEALTH_URL is set)
+        env:
+          HEALTH_URL: ${{ vars.STAGING_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "STAGING_HEALTH_URL variable not set; skipping remote health probe."
+            exit 0
+          fi
+          curl -fsS "$HEALTH_URL" | grep -q '"status":"ok"'
+          echo "Staging health check passed."
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [publish-images]
+    if: |
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target_environment == 'production')
+    environment:
+      name: production
+    steps:
+      - name: Trigger production deploy webhook (if configured)
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.PROD_DEPLOY_WEBHOOK_URL }}
+          BACKEND_DIGEST: ${{ needs.publish-images.outputs.backend_digest }}
+          FRONTEND_DIGEST: ${{ needs.publish-images.outputs.frontend_digest }}
+          IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
+        run: |
+          if [ -z "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "PROD_DEPLOY_WEBHOOK_URL secret is not configured; images are published to GHCR and ready for manual rollout."
+            exit 0
+          fi
+          curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"environment\":\"production\",\"tag\":\"$IMAGE_TAG\",\"backend_digest\":\"$BACKEND_DIGEST\",\"frontend_digest\":\"$FRONTEND_DIGEST\"}"
+          echo "Production deploy hook triggered successfully."
+
+      - name: Post-deploy health probe (if PROD_HEALTH_URL is set)
+        env:
+          HEALTH_URL: ${{ vars.PROD_HEALTH_URL }}
+        run: |
+          if [ -z "$HEALTH_URL" ]; then
+            echo "PROD_HEALTH_URL variable not set; skipping remote health probe."
+            exit 0
+          fi
+          curl -fsS "$HEALTH_URL" | grep -q '"status":"ok"'
+          echo "Production health check passed."
+
+  release-bundle:
+    name: Publish GitHub Release & Evidence Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [publish-images]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package documentation & sanitized trace evidence
+        run: |
+          tar -czf tokenization-evidence-${{ github.ref_name }}.tar.gz README.md docs traces docker-compose.yml .env.example
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            "tokenization-evidence-${{ github.ref_name }}.tar.gz" \
+            --generate-notes \
+            --title "Tokenisation Assessment Platform ${{ github.ref_name }}"

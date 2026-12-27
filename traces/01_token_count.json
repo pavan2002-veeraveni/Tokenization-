@@ -1,0 +1,150 @@
+{
+  "run_id": "98098d42-6767-4445-bcd2-1a6d7d2aa708",
+  "task_type": "token_count",
+  "result_summary": {
+    "task_type": "token_count",
+    "encoding": "o200k_base",
+    "measurement_label": "Local estimate (tiktoken offline BPE count)",
+    "is_local_estimate": true,
+    "char_count": 106,
+    "byte_count": 106,
+    "word_count": 13,
+    "token_count": 27,
+    "chars_per_token": 3.9259,
+    "tokens_per_char": 0.2547,
+    "token_ids_preview": [
+      4421,
+      6993,
+      64809,
+      77402,
+      2201,
+      1511,
+      16336,
+      1543,
+      1801,
+      58321,
+      5251,
+      293,
+      1179,
+      74,
+      17096,
+      11,
+      567,
+      1353,
+      74,
+      17096,
+      11,
+      326,
+      275,
+      1434,
+      74,
+      17096,
+      13
+    ],
+    "token_ids_preview_truncated": false,
+    "all_encodings_comparison": [
+      {
+        "encoding": "o200k_base",
+        "token_count": 27,
+        "chars_per_token": 3.9259,
+        "tokens_per_char": 0.2547
+      },
+      {
+        "encoding": "cl100k_base",
+        "token_count": 27,
+        "chars_per_token": 3.9259,
+        "tokens_per_char": 0.2547
+      },
+      {
+        "encoding": "p50k_base",
+        "token_count": 30,
+        "chars_per_token": 3.5333,
+        "tokens_per_char": 0.283
+      }
+    ],
+    "provider_comparison": {
+      "requested": false,
+      "executed": false,
+      "source": null,
+      "model": null,
+      "status": "skipped",
+      "reason": "Local-only run (compare_with_provider=False).",
+      "actual_usage": null,
+      "delta_prompt_tokens": null
+    },
+    "budget": {
+      "max_input_tokens_budget": 4000,
+      "within_budget": true
+    },
+    "duration_ms": 922.06
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2026-12-27T06:19:59.029927+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "token_count",
+        "encoding": "o200k_base",
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2026-12-27T06:19:59.571642+00:00",
+      "event_type": "local_token_count",
+      "component": "services.token_count",
+      "duration_ms": 541.591,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "max_input_tokens_budget": 4000,
+        "local_token_count": 27,
+        "within_budget": true
+      },
+      "details": {
+        "encoding": "o200k_base",
+        "char_count": 106,
+        "byte_count": 106,
+        "word_count": 13,
+        "token_count": 27,
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2026-12-27T06:19:59.951978+00:00",
+      "event_type": "multi_encoding_comparison",
+      "component": "services.token_count",
+      "duration_ms": 380.176,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "encodings_compared": [
+          "o200k_base",
+          "cl100k_base",
+          "p50k_base"
+        ]
+      }
+    },
+    {
+      "sequence": 4,
+      "timestamp": "2026-12-27T06:19:59.952081+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 922.081,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "token_count"
+      }
+    }
+  ]
+}
