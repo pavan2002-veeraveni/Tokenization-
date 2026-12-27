@@ -103,7 +103,7 @@ jobs:
         env:
           OPENAI_API_KEY: ""
           PERSIST_RAW_TEXT: "false"
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Run all 5 CLI tasks and export sanitized traces
         env:
