@@ -1,0 +1,83 @@
+{
+  "frontend_root": {
+    "method": "GET",
+    "path": "/",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_length": 741
+  },
+  "frontend_spa_deeplink": {
+    "method": "GET",
+    "path": "/runs",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_length": 741
+  },
+  "swagger_docs": {
+    "method": "GET",
+    "path": "/docs",
+    "status_code": 200,
+    "content_type": "text/html; charset=utf-8",
+    "body_length": 1035
+  },
+  "health": {
+    "method": "GET",
+    "path": "/api/v1/health",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "meta": {
+    "method": "GET",
+    "path": "/api/v1/meta",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "token_count": {
+    "method": "POST",
+    "path": "/api/v1/tasks/token-count",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "cost_estimate": {
+    "method": "POST",
+    "path": "/api/v1/tasks/cost-estimate",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "safe_truncate": {
+    "method": "POST",
+    "path": "/api/v1/tasks/safe-truncate",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "chunk_50k": {
+    "method": "POST",
+    "path": "/api/v1/tasks/chunk-text",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "divergence_report": {
+    "method": "POST",
+    "path": "/api/v1/tasks/divergence-report",
+    "status_code": 200,
+    "content_type": "application/json"
+  },
+  "negative_unknown_model": {
+    "method": "POST",
+    "path": "/api/v1/tasks/cost-estimate",
+    "status_code": 422,
+    "content_type": "application/json"
+  },
+  "negative_max_tokens": {
+    "method": "POST",
+    "path": "/api/v1/tasks/safe-truncate",
+    "status_code": 422,
+    "content_type": "application/json"
+  },
+  "submission_status": {
+    "method": "GET",
+    "path": "/api/v1/submission-status",
+    "status_code": 200,
+    "content_type": "application/json"
+  }
+}

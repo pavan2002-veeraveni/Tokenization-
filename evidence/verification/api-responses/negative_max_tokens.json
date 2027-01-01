@@ -1,0 +1,12 @@
+{
+  "error": {
+    "code": "negative_max_tokens",
+    "category": "validation",
+    "message": "max_tokens must be >= 0 (got -5).",
+    "retryable": false,
+    "details": {
+      "max_tokens": -5
+    }
+  },
+  "run_id": "08c7296d-06df-4ae9-b5e4-349eb2cbffdf"
+}

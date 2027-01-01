@@ -1,0 +1,92 @@
+{
+  "checklist": [
+    {
+      "id": "source_modules",
+      "label": "Reusable backend task modules (5 tasks)",
+      "ok": true,
+      "detail": "backend/app/services/*.py"
+    },
+    {
+      "id": "automated_tests",
+      "label": "Automated test suite covering all 5 tasks + API + provider mocks",
+      "ok": true,
+      "detail": "backend/tests/test_*.py"
+    },
+    {
+      "id": "run_evidence",
+      "label": "Persisted successful evidence runs for all 5 tasks",
+      "ok": true,
+      "detail": "5/5 tasks have succeeded runs"
+    },
+    {
+      "id": "pinned_dependencies",
+      "label": "Exact pinned dependencies (backend requirements.txt & frontend lockfile)",
+      "ok": false,
+      "detail": "backend/requirements.txt + frontend/package.json"
+    },
+    {
+      "id": "sanitized_traces",
+      "label": "At least 3 sanitized structured JSON trace examples",
+      "ok": false,
+      "detail": "0 trace file(s) found",
+      "files": []
+    },
+    {
+      "id": "readme_reflection",
+      "label": "README with setup, commands, architecture, hygiene check & reflection",
+      "ok": false,
+      "detail": "README.md"
+    },
+    {
+      "id": "migrations",
+      "label": "Database migrations (Alembic)",
+      "ok": true,
+      "detail": "backend/alembic/versions/0001_initial_schema.py"
+    }
+  ],
+  "completed_items": 4,
+  "total_items": 7,
+  "tasks": [
+    {
+      "task_type": "token_count",
+      "succeeded_runs": 1,
+      "failed_runs": 0,
+      "latest_run_id": "f0e96957-8a68-4ae0-b6e8-8ef5692530df",
+      "latest_status": "succeeded",
+      "latest_at": "2027-01-01T08:57:14.010405"
+    },
+    {
+      "task_type": "cost_estimate",
+      "succeeded_runs": 1,
+      "failed_runs": 1,
+      "latest_run_id": "532d6786-b3b1-45b5-96ed-6bd897a4ddd4",
+      "latest_status": "failed",
+      "latest_at": "2027-01-01T08:57:17.908530"
+    },
+    {
+      "task_type": "safe_truncate",
+      "succeeded_runs": 1,
+      "failed_runs": 1,
+      "latest_run_id": "08c7296d-06df-4ae9-b5e4-349eb2cbffdf",
+      "latest_status": "failed",
+      "latest_at": "2027-01-01T08:57:18.485556"
+    },
+    {
+      "task_type": "chunk_text",
+      "succeeded_runs": 1,
+      "failed_runs": 0,
+      "latest_run_id": "9edc94f5-18c6-4099-9ca3-e02cf01a6b6a",
+      "latest_status": "succeeded",
+      "latest_at": "2027-01-01T08:57:17.274191"
+    },
+    {
+      "task_type": "divergence_report",
+      "succeeded_runs": 1,
+      "failed_runs": 0,
+      "latest_run_id": "fe55bafc-8985-4aba-b858-5cb846b49722",
+      "latest_status": "succeeded",
+      "latest_at": "2027-01-01T08:57:17.606973"
+    }
+  ],
+  "trace_files": []
+}

@@ -1,0 +1,74 @@
+{
+  "run_id": "e1dd57da-37e6-4c7e-bd7f-69e208946476",
+  "task_type": "safe_truncate",
+  "status": "succeeded",
+  "result": {
+    "task_type": "safe_truncate",
+    "encoding": "o200k_base",
+    "max_tokens": 10,
+    "original_char_count": 90,
+    "original_token_count": 25,
+    "output_char_count": 43,
+    "output_token_count": 10,
+    "was_truncated": true,
+    "within_budget": true,
+    "unicode_valid": true,
+    "roundtrip_adjustment_steps": 0,
+    "truncated_text": "Safe boundary 🚀 नमस्ते తెలుగు Safe boundary",
+    "note": "Sliced strictly on BPE token boundaries and decoded via tiktoken. Valid UTF-8 Unicode is preserved without cutting bytes; token boundaries are not guaranteed to align with human word boundaries.",
+    "duration_ms": 0.13
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2027-01-01T08:57:16.970886+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "safe_truncate",
+        "encoding": "o200k_base",
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2027-01-01T08:57:16.971080+00:00",
+      "event_type": "safe_truncate_completed",
+      "component": "services.safe_truncate",
+      "duration_ms": 0.13,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "max_tokens": 10,
+        "original_tokens": 25,
+        "output_tokens": 10,
+        "within_budget": true
+      },
+      "details": {
+        "encoding": "o200k_base",
+        "was_truncated": true,
+        "unicode_valid": true,
+        "roundtrip_adjustment_steps": 0,
+        "byte_sliced": false,
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2027-01-01T08:57:16.971133+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 0.19,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "safe_truncate"
+      }
+    }
+  ]
+}

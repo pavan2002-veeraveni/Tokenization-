@@ -203,9 +203,14 @@ def delete_run(db: Session, run_id: str) -> bool:
 
 def purge_old_runs(db: Session, *, older_than_days: int) -> int:
     cutoff = datetime.now(timezone.utc) - timedelta(days=older_than_days)
-    stmt = delete(Run).where(Run.created_at < cutoff)
+    stmt = (
+        delete(Run)
+        .where(Run.created_at < cutoff)
+        .execution_options(synchronize_session=False)
+    )
     result = db.execute(stmt)
     db.commit()
+    db.expire_all()
     return int(result.rowcount or 0)
 
 

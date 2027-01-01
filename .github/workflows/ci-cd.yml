@@ -99,11 +99,11 @@ jobs:
           alembic upgrade head
           rm -f ci_migration_check.db
 
-      - name: Run automated pytest suite (offline)
+      - name: Run automated pytest suite (offline) with coverage gate
         env:
           OPENAI_API_KEY: ""
           PERSIST_RAW_TEXT: "false"
-        run: python -m pytest -v
+        run: python -m pytest -v --cov=app --cov=tokens --cov-branch --cov-fail-under=85 --cov-report=term-missing
 
       - name: Run all 5 CLI tasks and export sanitized traces
         env:
@@ -239,6 +239,9 @@ jobs:
 
       - name: Typecheck TypeScript
         run: npm run typecheck
+
+      - name: Run Vitest unit & component tests with coverage
+        run: npm run test:coverage
 
       - name: Build production bundle
         env:

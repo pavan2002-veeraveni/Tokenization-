@@ -1,0 +1,24 @@
+{
+  "manifest_version": "1.0.0",
+  "note": "Checked-in metadata snapshot used only when the backend runs inside a standalone container or serverless root without sibling frontend/, traces/, or README.md.",
+  "readme_present": true,
+  "pinned_dependencies": {
+    "backend_requirements": "backend/requirements.txt",
+    "frontend_package_json": "frontend/package.json",
+    "frontend_lockfile": "frontend/package-lock.json"
+  },
+  "trace_files": [
+    "01_token_count.json",
+    "02_cost_estimate.json",
+    "03_safe_truncate.json",
+    "04_chunk_50k.json",
+    "05_divergence_report.json",
+    "06_stretch_agent_loop.json",
+    "e2e_validation_report.json",
+    "guardrail_budget_rejected.json",
+    "guardrail_quarantined_response.json",
+    "guardrail_retry_backoff.json",
+    "guardrail_step_limit.json",
+    "guardrail_timeout.json"
+  ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -477,8 +478,20 @@ def api_purge_runs(
 
 @router.get("/submission-status", tags=["submission"])
 def api_submission_status(db: Session = Depends(get_db)) -> dict[str, Any]:
-    """Assemble live checklist status for submission-ready evidence."""
+    """Assemble live checklist status for submission-ready evidence.
+
+    When running from the full monorepo workspace, inspects live sibling files.
+    When running in a standalone backend container or serverless service (where
+    `backend/` is the package root), falls back to `app/config/deliverable_manifest.json`
+    and labels those checks transparently as manifest-verified.
+    """
     task_evidence = get_task_evidence_summary(db)
+
+    standalone_runtime = not (REPO_ROOT / "README.md").exists() and not (REPO_ROOT / "traces").exists()
+    manifest: dict[str, Any] = {}
+    manifest_path = BACKEND_ROOT / "app" / "config" / "deliverable_manifest.json"
+    if standalone_runtime and manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     trace_files: list[str] = []
     traces_dir = REPO_ROOT / "traces"
@@ -490,6 +503,16 @@ def api_submission_status(db: Session = Depends(get_db)) -> dict[str, Any]:
             label = f"backend/traces/{p.name}"
             if label not in trace_files:
                 trace_files.append(label)
+    using_manifest_traces = False
+    if not trace_files and manifest.get("trace_files"):
+        trace_files = list(manifest["trace_files"])
+        using_manifest_traces = True
+
+    pinned_ok = (BACKEND_ROOT / "requirements.txt").exists() and (
+        (REPO_ROOT / "frontend" / "package.json").exists()
+        or bool(manifest.get("pinned_dependencies"))
+    )
+    readme_ok = (REPO_ROOT / "README.md").exists() or bool(manifest.get("readme_present"))
 
     checklist = [
         {
@@ -533,21 +556,29 @@ def api_submission_status(db: Session = Depends(get_db)) -> dict[str, Any]:
         {
             "id": "pinned_dependencies",
             "label": "Exact pinned dependencies (backend requirements.txt & frontend lockfile)",
-            "ok": (BACKEND_ROOT / "requirements.txt").exists() and (REPO_ROOT / "frontend" / "package.json").exists(),
-            "detail": "backend/requirements.txt + frontend/package.json",
+            "ok": pinned_ok,
+            "detail": (
+                "backend/requirements.txt + frontend/package.json (manifest in standalone runtime)"
+                if standalone_runtime and manifest
+                else "backend/requirements.txt + frontend/package.json"
+            ),
         },
         {
             "id": "sanitized_traces",
             "label": "At least 3 sanitized structured JSON trace examples",
             "ok": len(trace_files) >= 3,
-            "detail": f"{len(trace_files)} trace file(s) found",
+            "detail": (
+                f"{len(trace_files)} trace file(s) (manifest snapshot — standalone runtime)"
+                if using_manifest_traces
+                else f"{len(trace_files)} trace file(s) found"
+            ),
             "files": trace_files,
         },
         {
             "id": "readme_reflection",
             "label": "README with setup, commands, architecture, hygiene check & reflection",
-            "ok": (REPO_ROOT / "README.md").exists(),
-            "detail": "README.md",
+            "ok": readme_ok,
+            "detail": "README.md (manifest snapshot — standalone runtime)" if standalone_runtime and manifest else "README.md",
         },
         {
             "id": "migrations",

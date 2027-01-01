@@ -1,0 +1,454 @@
+{
+  "executed_at": "2027-01-01T08:50:23.161645+00:00",
+  "total_scenarios": 13,
+  "passed": 13,
+  "failed": 0,
+  "environment": "isolated_local_sqlite_via_alembic",
+  "live_provider_called": false,
+  "steps": [
+    {
+      "step": "E2E-01 Health & DB readiness",
+      "status": "PASS",
+      "duration_ms": 2919.19,
+      "evidence": {
+        "status": "ok",
+        "version": "1.0.0",
+        "environment": "development",
+        "database": {
+          "connected": true,
+          "dialect": "sqlite"
+        },
+        "provider_configured": false,
+        "persist_raw_text": false
+      }
+    },
+    {
+      "step": "E2E-02 Metadata & encodings catalog",
+      "status": "PASS",
+      "duration_ms": 8.45,
+      "evidence": {
+        "version": "1.0.0",
+        "provider_configured": false,
+        "persist_raw_text": false,
+        "encodings": [
+          {
+            "name": "o200k_base",
+            "description": "200k-token BPE vocabulary used by newer GPT-4o / o-series model families.",
+            "model_family": "gpt-4o, gpt-4o-mini (reference)"
+          },
+          {
+            "name": "cl100k_base",
+            "description": "100k-token BPE vocabulary used by GPT-4, GPT-3.5-turbo, and embedding models.",
+            "model_family": "gpt-4, gpt-3.5-turbo (reference)"
+          },
+          {
+            "name": "p50k_base",
+            "description": "50k-token BPE vocabulary used by earlier code and text-davinci-003 models.",
+            "model_family": "code-davinci-002, text-davinci-003 (reference)"
+          }
+        ],
+        "limits": {
+          "max_input_chars": 500000,
+          "max_input_bytes": 1000000,
+          "max_token_budget": 200000,
+          "max_cost_tokens": 100000000,
+          "max_chunk_size": 16384,
+          "max_chunks": 2000,
+          "max_fixture_words": 50000,
+          "provider_timeout_seconds": 10.0,
+          "provider_max_retries": 2,
+          "provider_max_input_tokens_budget": 4000
+        },
+        "pricing": {
+          "schema_version": "1.0.0",
+          "table_version": "2026-fixture-v1",
+          "currency": "USD",
+          "unit": "per_1m_tokens",
+          "disclaimer": "Assessment fixture/default pricing only — not a claim about current live vendor billing rates. Override via PRICING_TABLE_PATH for up-to-date rates.",
+          "models": {
+            "gpt-4o-mini": {
+              "model_id": "gpt-4o-mini",
+              "display_name": "GPT-4o mini (Starter Fixture)",
+              "input_usd_per_1m": 0.15,
+              "output_usd_per_1m": 0.6,
+              "default_encoding": "o200k_base",
+              "price_type": "assessment_fixture",
+              "source": "Topic 1 assessment brief starter example",
+              "as_of": "assessment-brief-fixture"
+            },
+            "gpt-4o": {
+              "model_id": "gpt-4o",
+              "display_name": "GPT-4o (Illustrative Fixture)",
+              "input_usd_per_1m": 2.5,
+              "output_usd_per_1m": 10.0,
+              "default_encoding": "o200k_base",
+              "price_type": "illustrative_fixture",
+              "source": "Illustrative assessment fixture for model comparison (replace via PRICING_TABLE_PATH for live billing)",
+              "as_of": "2024-reference-fixture"
+            },
+            "gpt-3.5-turbo": {
+              "model_id": "gpt-3.5-turbo",
+              "display_name": "GPT-3.5 Turbo (Illustrative Fixture)",
+              "input_usd_per_1m": 0.5,
+              "output_usd_per_1m": 1.5,
+              "default_encoding": "cl100k_base",
+              "price_type": "illustrative_fixture",
+              "source": "Illustrative assessment fixture for legacy encoding comparison (replace via PRICING_TABLE_PATH for live billing)",
+              "as_of": "2024-reference-fixture"
+            }
+          }
+        },
+        "tasks": [
+          {
+            "task_type": "token_count",
+            "title": "1. Token Counts",
+            "cli_command": "python -m app.cli token-count --text \"Hello world\" --encoding o200k_base --compare-all",
+            "test_ref": "backend/tests/test_token_count.py"
+          },
+          {
+            "task_type": "cost_estimate",
+            "title": "2. Cost Estimate",
+            "cli_command": "python -m app.cli cost-estimate --model gpt-4o-mini --input-tokens 10000 --output-tokens 2500",
+            "test_ref": "backend/tests/test_cost_estimate.py"
+          },
+          {
+            "task_type": "safe_truncate",
+            "title": "3. Safe Truncation",
+            "cli_command": "python -m app.cli safe-truncate --text \"Sample text\" --max-tokens 10 --encoding o200k_base",
+            "test_ref": "backend/tests/test_safe_truncate.py"
+          },
+          {
+            "task_type": "chunk_text",
+            "title": "4. Overlapping Chunks",
+            "cli_command": "python -m app.cli chunk-text --use-fixture-50k --chunk-size 512 --overlap 64",
+            "test_ref": "backend/tests/test_chunking.py"
+          },
+          {
+            "task_type": "divergence_report",
+            "title": "5. Divergence Report",
+            "cli_command": "python -m app.cli divergence-report --encoding o200k_base --compare-all",
+            "test_ref": "backend/tests/test_divergence_report.py"
+          }
+        ]
+      }
+    },
+    {
+      "step": "E2E-03 Task 1 multilingual token count (English/Telugu/Hindi/Emoji)",
+      "status": "PASS",
+      "duration_ms": 866.1,
+      "evidence": {
+        "run_id": "ca671110-392b-47ac-9ca2-e4c3689660a0",
+        "task_type": "token_count",
+        "status": "succeeded",
+        "result": {
+          "task_type": "token_count",
+          "encoding": "o200k_base",
+          "measurement_label": "Local estimate (tiktoken offline BPE count)",
+          "is_local_estimate": true,
+          "char_count": 28,
+          "byte_count": 53,
+          "word_count": 7,
+          "token_count": 8,
+          "chars_per_token": 3.5,
+          "tokens_per_char": 0.2857,
+          "token_ids_preview": [
+            28881,
+            659,
+            116374,
+            659,
+            106045,
+            659,
+            169883,
+            222
+          ],
+          "token_ids_preview_truncated": false,
+          "all_encodings_comparison": [
+            {
+              "encoding": "o200k_base",
+              "token_count": 8,
+              "chars_per_token": 3.5,
+              "tokens_per_char": 0.2857
+            },
+            {
+              "encoding": "cl100k_base",
+              "token_count": 25,
+              "chars_per_token": 1.12,
+              "tokens_per_char": 0.8929
+            },
+            {
+              "encoding": "p50k_base",
+              "token_count": 36,
+              "chars_per_token": 0.7778,
+              "tokens_per_char": 1.2857
+            }
+          ],
+          "provider_comparison": {
+            "requested": false,
+            "executed": false,
+            "source": null,
+            "model": null,
+            "status": "skipped",
+            "reason": "Local-only run (compare_with_provider=False).",
+            "actual_usage": null,
+            "delta_prompt_tokens": null
+          },
+          "budget": {
+            "max_input_tokens_budget": 4000,
+            "within_budget": true
+          },
+          "duration_ms": 779.18
+        },
+        "traces": [
+          {
+            "sequence": 1,
+            "timestamp": "2027-01-01T08:50:21.896552+00:00",
+            "event_type": "run_started",
+            "component": "services.orchestrator",
+            "duration_ms": null,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {},
+            "details": {
+              "task_type": "token_count",
+              "encoding": "o200k_base",
+              "implementation_version": "1.0.0"
+            }
+          },
+          {
+            "sequence": 2,
+            "timestamp": "2027-01-01T08:50:22.379359+00:00",
+            "event_type": "local_token_count",
+            "component": "services.token_count",
+            "duration_ms": 482.608,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {
+              "max_input_tokens_budget": 4000,
+              "local_token_count": 8,
+              "within_budget": true
+            },
+            "details": {
+              "encoding": "o200k_base",
+              "char_count": 28,
+              "byte_count": 53,
+              "word_count": 7,
+              "token_count": 8,
+              "network_call_made": false
+            }
+          },
+          {
+            "sequence": 3,
+            "timestamp": "2027-01-01T08:50:22.675792+00:00",
+            "event_type": "multi_encoding_comparison",
+            "component": "services.token_count",
+            "duration_ms": 296.306,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {},
+            "details": {
+              "encodings_compared": [
+                "o200k_base",
+                "cl100k_base",
+                "p50k_base"
+              ]
+            }
+          },
+          {
+            "sequence": 4,
+            "timestamp": "2027-01-01T08:50:22.675901+00:00",
+            "event_type": "run_succeeded",
+            "component": "services.orchestrator",
+            "duration_ms": 779.205,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {},
+            "details": {
+              "task_type": "token_count"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": "E2E-04 Task 2 cost estimate (gpt-4o-mini fixture)",
+      "status": "PASS",
+      "duration_ms": 37.17,
+      "evidence": {
+        "run_id": "367a7478-8fce-4903-ba31-9a4def753e76",
+        "task_type": "cost_estimate",
+        "status": "succeeded",
+        "result": {
+          "task_type": "cost_estimate",
+          "is_estimate": true,
+          "label": "Estimated USD (local calculation — not billed provider usage)",
+          "currency": "USD",
+          "model": "gpt-4o-mini",
+          "model_display_name": "GPT-4o mini (Starter Fixture)",
+          "default_encoding": "o200k_base",
+          "input_tokens": 250000,
+          "output_tokens": 50000,
+          "total_tokens": 300000,
+          "rates": {
+            "input_usd_per_1m": 0.15,
+            "output_usd_per_1m": 0.6,
+            "price_type": "assessment_fixture",
+            "source": "Topic 1 assessment brief starter example",
+            "as_of": "assessment-brief-fixture"
+          },
+          "estimated_input_usd": 0.0375,
+          "estimated_output_usd": 0.03,
+          "estimated_total_usd": 0.0675,
+          "pricing_table_version": "2026-fixture-v1",
+          "disclaimer": "Assessment fixture/default pricing only — not a claim about current live vendor billing rates. Override via PRICING_TABLE_PATH for up-to-date rates.",
+          "duration_ms": 0.078
+        },
+        "traces": [
+          {
+            "sequence": 1,
+            "timestamp": "2027-01-01T08:50:22.741520+00:00",
+            "event_type": "run_started",
+            "component": "services.orchestrator",
+            "duration_ms": null,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {},
+            "details": {
+              "task_type": "cost_estimate",
+              "encoding": null,
+              "implementation_version": "1.0.0"
+            }
+          },
+          {
+            "sequence": 2,
+            "timestamp": "2027-01-01T08:50:22.741840+00:00",
+            "event_type": "cost_estimated",
+            "component": "services.cost_estimate",
+            "duration_ms": 0.078,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {
+              "max_cost_tokens": 100000000,
+              "input_tokens": 250000,
+              "output_tokens": 50000
+            },
+            "details": {
+              "model": "gpt-4o-mini",
+              "pricing_table_version": "2026-fixture-v1",
+              "price_type": "assessment_fixture",
+              "is_estimate": true,
+              "estimated_total_usd": 0.0675,
+              "network_call_made": false
+            }
+          },
+          {
+            "sequence": 3,
+            "timestamp": "2027-01-01T08:50:22.741951+00:00",
+            "event_type": "run_succeeded",
+            "component": "services.orchestrator",
+            "duration_ms": 0.213,
+            "retry_count": 0,
+            "timeout_ms": null,
+            "budget_metadata": {},
+            "details": {
+              "task_type": "cost_estimate"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": "E2E-05 Task 3 safe truncation + raw text non-persistence check",
+      "status": "PASS",
+      "duration_ms": 58.58,
+      "evidence": {
+        "output_token_count": 10,
+        "within_budget": true,
+        "unicode_valid": true,
+        "raw_text_in_db": true
+      }
+    },
+    {
+      "step": "E2E-06 Task 4 overlapping chunking (50,000-word fixture)",
+      "status": "PASS",
+      "duration_ms": 119.73,
+      "evidence": {
+        "total_words": 50000,
+        "total_tokens": 60361,
+        "chunk_count": 135,
+        "max_chunk_tokens": 512,
+        "all_within_cap": true
+      }
+    },
+    {
+      "step": "E2E-07 Task 5 divergence report (3 scripts x 3 encodings)",
+      "status": "PASS",
+      "duration_ms": 30.77,
+      "evidence": {
+        "samples": 3,
+        "matrix_rows": 9
+      }
+    },
+    {
+      "step": "E2E-08 Stretch task token-budgeted agent loop",
+      "status": "PASS",
+      "duration_ms": 35.89,
+      "evidence": {
+        "actions_taken": [
+          "send_full",
+          "truncate_to_budget",
+          "chunk_and_select_first",
+          "send_full"
+        ],
+        "halted_reason": null
+      }
+    },
+    {
+      "step": "E2E-09 Negative test: unknown model persisted as failed run",
+      "status": "PASS",
+      "duration_ms": 25.66,
+      "evidence": {
+        "http_status": 422,
+        "code": "unknown_model",
+        "run_id": "cfcec81a-1e88-4dcb-b3a2-38e950c044d0"
+      }
+    },
+    {
+      "step": "E2E-10 Negative test: pre-call token budget blocks network",
+      "status": "PASS",
+      "duration_ms": 24.54,
+      "evidence": {
+        "http_status": 400,
+        "code": "pre_call_budget_exceeded"
+      }
+    },
+    {
+      "step": "E2E-11 Negative test: malformed JSON returns 422 envelope",
+      "status": "PASS",
+      "duration_ms": 2.12,
+      "evidence": {
+        "http_status": 422,
+        "code": "request_validation_failed"
+      }
+    },
+    {
+      "step": "E2E-12 Submission status checklist (7/7 ready)",
+      "status": "PASS",
+      "duration_ms": 31.74,
+      "evidence": {
+        "completed_items": 7,
+        "total_items": 7
+      }
+    },
+    {
+      "step": "E2E-13 Run deletion & retention purge verification",
+      "status": "PASS",
+      "duration_ms": 65.56,
+      "evidence": {
+        "before": 8,
+        "deleted_one": true,
+        "purged_remaining": 7,
+        "after": 0
+      }
+    }
+  ]
+}

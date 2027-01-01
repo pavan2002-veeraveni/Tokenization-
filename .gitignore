@@ -6,6 +6,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.coverage
+backend/coverage.json
+frontend/coverage/
 backend/.venv/
 .venv/
 *.egg-info/
@@ -16,6 +19,8 @@ build/
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
 *.tsbuildinfo
 
 # Local databases & env secrets

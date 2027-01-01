@@ -102,6 +102,26 @@ def encode_text(text: str, encoding_name: str) -> list[int]:
 
 
 def decode_tokens(tokens: list[int], encoding_name: str) -> str:
-    """Decode token IDs back to valid Unicode text."""
+    """Decode validated non-negative token IDs back to valid Unicode text."""
     enc = get_tiktoken_encoding(encoding_name)
-    return enc.decode(tokens)
+    if not isinstance(tokens, (list, tuple)):
+        raise ValidationError(
+            "'tokens' must be a list or tuple of non-negative integers.",
+            code="invalid_tokens",
+            details={"received_type": type(tokens).__name__},
+        )
+    for idx, token_id in enumerate(tokens):
+        if isinstance(token_id, bool) or not isinstance(token_id, int) or token_id < 0:
+            raise ValidationError(
+                f"Token ID at index {idx} must be a non-negative integer (got {token_id!r}).",
+                code="invalid_token_id",
+                details={"index": idx, "value_type": type(token_id).__name__},
+            )
+    try:
+        return enc.decode(tokens)
+    except (KeyError, OverflowError, ValueError) as exc:
+        raise ValidationError(
+            f"Unable to decode token ID sequence for encoding '{enc.name}': {exc}",
+            code="invalid_token_id",
+            details={"encoding": enc.name, "error_type": type(exc).__name__},
+        ) from exc

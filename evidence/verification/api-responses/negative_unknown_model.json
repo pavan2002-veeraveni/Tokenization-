@@ -1,0 +1,17 @@
+{
+  "error": {
+    "code": "unknown_model",
+    "category": "validation",
+    "message": "Unknown model 'invalid-model'. Available models: gpt-4o-mini, gpt-4o, gpt-3.5-turbo.",
+    "retryable": false,
+    "details": {
+      "model": "invalid-model",
+      "available_models": [
+        "gpt-4o-mini",
+        "gpt-4o",
+        "gpt-3.5-turbo"
+      ]
+    }
+  },
+  "run_id": "532d6786-b3b1-45b5-96ed-6bd897a4ddd4"
+}

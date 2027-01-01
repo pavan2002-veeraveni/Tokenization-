@@ -267,8 +267,8 @@ export function CostEstimatePanel({ meta, onRunComplete }: { meta: MetaResponse 
     try {
       const res = await api.runCostEstimate({
         model,
-        input_tokens: Math.trunc(inputTokens),
-        output_tokens: Math.trunc(outputTokens),
+        input_tokens: inputTokens,
+        output_tokens: outputTokens,
       });
       setResponse(res);
       onRunComplete();
@@ -395,7 +395,7 @@ export function SafeTruncatePanel({ meta, onRunComplete }: { meta: MetaResponse 
     try {
       const res = await api.runSafeTruncate({
         text,
-        max_tokens: Math.trunc(maxTokens),
+        max_tokens: maxTokens,
         encoding_name: encoding,
       });
       setResponse(res);
@@ -516,8 +516,8 @@ export function ChunkTextPanel({ meta, onRunComplete }: { meta: MetaResponse | n
         use_fixture_50k: useFixture,
         text: useFixture ? undefined : customText,
         encoding_name: encoding,
-        chunk_size: Math.trunc(chunkSize),
-        overlap: Math.trunc(overlap),
+        chunk_size: chunkSize,
+        overlap,
         include_chunk_previews: false,
       });
       setResponse(res);
@@ -634,7 +634,7 @@ export function ChunkTextPanel({ meta, onRunComplete }: { meta: MetaResponse | n
                   <XAxis dataKey="index" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="token_count" name="Chunk Tokens" fill="#0f766e" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="token_count" name="Chunk Tokens" fill="#0f766e" radius={[3, 3, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -764,9 +764,9 @@ export function DivergenceReportPanel({ meta, onRunComplete }: { meta: MetaRespo
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="characters" name="Characters" fill="#64748b" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="utf8_bytes" name="UTF-8 Bytes" fill="#4338ca" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="tokens" name="Tokens" fill="#0f766e" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="characters" name="Characters" fill="#64748b" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="utf8_bytes" name="UTF-8 Bytes" fill="#4338ca" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="tokens" name="Tokens" fill="#0f766e" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

@@ -1,0 +1,76 @@
+{
+  "executed_at": "2027-01-01T08:57:49.710829+00:00",
+  "correctness_checks": 15,
+  "all_correctness_passed": true,
+  "e2e_steps": [
+    {
+      "id": "WF-API-01",
+      "name": "Health & DB init",
+      "status": "PASS",
+      "detail": {
+        "status": "ok",
+        "version": "1.0.0",
+        "environment": "development",
+        "database": {
+          "connected": true,
+          "dialect": "sqlite"
+        },
+        "provider_configured": false,
+        "persist_raw_text": false
+      }
+    },
+    {
+      "id": "WF-API-02",
+      "name": "Multilingual token count",
+      "status": "PASS",
+      "token_count": 7
+    },
+    {
+      "id": "WF-API-03",
+      "name": "Cost estimate Decimal check",
+      "status": "PASS",
+      "estimated_total_usd": 0.0675
+    },
+    {
+      "id": "WF-API-04",
+      "name": "Safe truncation + non-persistence",
+      "status": "PASS",
+      "output_tokens": 12
+    },
+    {
+      "id": "WF-API-05",
+      "name": "50k-word chunking cap",
+      "status": "PASS",
+      "chunk_count": 135,
+      "max_chunk_tokens": 512
+    },
+    {
+      "id": "WF-API-06",
+      "name": "Divergence report 3x3 matrix",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-API-07",
+      "name": "Malformed JSON -> 422",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-API-08",
+      "name": "Pre-call budget block -> 400",
+      "status": "PASS"
+    },
+    {
+      "id": "WF-API-09",
+      "name": "Submission status checklist",
+      "status": "PASS",
+      "completed": "7/7"
+    },
+    {
+      "id": "WF-API-10",
+      "name": "Delete & retention purge",
+      "status": "PASS",
+      "purged": 5,
+      "remaining": 0
+    }
+  ]
+}

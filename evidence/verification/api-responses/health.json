@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "version": "1.0.0",
+  "environment": "development",
+  "database": {
+    "connected": true,
+    "dialect": "sqlite"
+  },
+  "provider_configured": false,
+  "persist_raw_text": false
+}

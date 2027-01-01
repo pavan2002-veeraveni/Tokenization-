@@ -1,0 +1,152 @@
+[
+  {
+    "encoding": "o200k_base",
+    "sample": "english",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 8,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "o200k_base",
+    "sample": "telugu",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 33,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "o200k_base",
+    "sample": "hindi",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 26,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "o200k_base",
+    "sample": "multilingual",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 7,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "o200k_base",
+    "sample": "special_token",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 9,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "sample": "english",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 8,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "sample": "telugu",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 127,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "sample": "hindi",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 78,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "sample": "multilingual",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 23,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "cl100k_base",
+    "sample": "special_token",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 8,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "p50k_base",
+    "sample": "english",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 9,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "p50k_base",
+    "sample": "telugu",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 199,
+    "trunc_5_tokens": 4,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "p50k_base",
+    "sample": "hindi",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 123,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "p50k_base",
+    "sample": "multilingual",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 35,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  },
+  {
+    "encoding": "p50k_base",
+    "sample": "special_token",
+    "matches_tiktoken": true,
+    "roundtrip_exact": true,
+    "token_count": 10,
+    "trunc_5_tokens": 5,
+    "trunc_within_budget": true,
+    "trunc_unicode_valid": true
+  }
+]

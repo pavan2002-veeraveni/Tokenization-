@@ -1,0 +1,237 @@
+{
+  "run_id": "fe55bafc-8985-4aba-b858-5cb846b49722",
+  "task_type": "divergence_report",
+  "status": "succeeded",
+  "result": {
+    "task_type": "divergence_report",
+    "encoding": "o200k_base",
+    "measurements": [
+      {
+        "sample_id": "english",
+        "label": "English Prose",
+        "script": "Latin",
+        "description": "Representative technical English paragraph with standard spacing and punctuation.",
+        "encoding": "o200k_base",
+        "char_count": 242,
+        "byte_count": 242,
+        "word_count": 36,
+        "token_count": 41,
+        "chars_per_token": 5.902,
+        "tokens_per_char": 0.1694,
+        "bytes_per_token": 5.902,
+        "tokens_per_word": 1.139,
+        "sample_text": "Large language models do not read characters or words directly; they process integer tokens produced by a subword tokenizer. Common English words typically merge into single tokens, making prose efficient for both context budgets and latency."
+      },
+      {
+        "sample_id": "source_code",
+        "label": "Python Source Code",
+        "script": "Latin + Symbols",
+        "description": "Representative typed Python function with indentation, operators, and snake_case identifiers.",
+        "encoding": "o200k_base",
+        "char_count": 297,
+        "byte_count": 297,
+        "word_count": 30,
+        "token_count": 72,
+        "chars_per_token": 4.125,
+        "tokens_per_char": 0.2424,
+        "bytes_per_token": 4.125,
+        "tokens_per_word": 2.4,
+        "sample_text": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass BudgetCheck:\n    token_count: int\n    max_tokens: int\n\ndef within_budget(check: BudgetCheck) -> bool:\n    if check.max_tokens < 0:\n        raise ValueError('max_tokens must be >= 0')\n    return check.token_count <= check.max_tokens\n"
+      },
+      {
+        "sample_id": "non_latin",
+        "label": "Hindi (Devanagari)",
+        "script": "Devanagari",
+        "description": "Representative non-Latin Hindi prose illustrating multi-byte UTF-8 and subword fragmentation.",
+        "encoding": "o200k_base",
+        "char_count": 235,
+        "byte_count": 621,
+        "word_count": 41,
+        "token_count": 71,
+        "chars_per_token": 3.31,
+        "tokens_per_char": 0.3021,
+        "bytes_per_token": 8.746,
+        "tokens_per_word": 1.732,
+        "sample_text": "टोकनाइजेशन किसी भी भाषा के पाठ को छोटे संख्यात्मक टुकड़ों में विभाजित करता है। अंग्रेजी की तुलना में देवनागरी जैसी गैर-लैटिन लिपियों में अक्सर प्रत्येक अक्षर के लिए अधिक टोकन लगते हैं, जिससे लागत और संदर्भ सीमा दोनों प्रभावित होती हैं।"
+      }
+    ],
+    "chart_series": [
+      {
+        "sample_id": "english",
+        "label": "English Prose",
+        "characters": 242,
+        "utf8_bytes": 242,
+        "tokens": 41,
+        "chars_per_token": 5.902,
+        "tokens_per_char": 0.1694
+      },
+      {
+        "sample_id": "source_code",
+        "label": "Python Source Code",
+        "characters": 297,
+        "utf8_bytes": 297,
+        "tokens": 72,
+        "chars_per_token": 4.125,
+        "tokens_per_char": 0.2424
+      },
+      {
+        "sample_id": "non_latin",
+        "label": "Hindi (Devanagari)",
+        "characters": 235,
+        "utf8_bytes": 621,
+        "tokens": 71,
+        "chars_per_token": 3.31,
+        "tokens_per_char": 0.3021
+      }
+    ],
+    "encoding_matrix": [
+      {
+        "encoding": "o200k_base",
+        "sample_id": "english",
+        "label": "English Prose",
+        "char_count": 242,
+        "byte_count": 242,
+        "token_count": 41,
+        "chars_per_token": 5.902,
+        "tokens_per_char": 0.1694
+      },
+      {
+        "encoding": "o200k_base",
+        "sample_id": "source_code",
+        "label": "Python Source Code",
+        "char_count": 297,
+        "byte_count": 297,
+        "token_count": 72,
+        "chars_per_token": 4.125,
+        "tokens_per_char": 0.2424
+      },
+      {
+        "encoding": "o200k_base",
+        "sample_id": "non_latin",
+        "label": "Hindi (Devanagari)",
+        "char_count": 235,
+        "byte_count": 621,
+        "token_count": 71,
+        "chars_per_token": 3.31,
+        "tokens_per_char": 0.3021
+      },
+      {
+        "encoding": "cl100k_base",
+        "sample_id": "english",
+        "label": "English Prose",
+        "char_count": 242,
+        "byte_count": 242,
+        "token_count": 41,
+        "chars_per_token": 5.902,
+        "tokens_per_char": 0.1694
+      },
+      {
+        "encoding": "cl100k_base",
+        "sample_id": "source_code",
+        "label": "Python Source Code",
+        "char_count": 297,
+        "byte_count": 297,
+        "token_count": 72,
+        "chars_per_token": 4.125,
+        "tokens_per_char": 0.2424
+      },
+      {
+        "encoding": "cl100k_base",
+        "sample_id": "non_latin",
+        "label": "Hindi (Devanagari)",
+        "char_count": 235,
+        "byte_count": 621,
+        "token_count": 233,
+        "chars_per_token": 1.009,
+        "tokens_per_char": 0.9915
+      },
+      {
+        "encoding": "p50k_base",
+        "sample_id": "english",
+        "label": "English Prose",
+        "char_count": 242,
+        "byte_count": 242,
+        "token_count": 42,
+        "chars_per_token": 5.762,
+        "tokens_per_char": 0.1736
+      },
+      {
+        "encoding": "p50k_base",
+        "sample_id": "source_code",
+        "label": "Python Source Code",
+        "char_count": 297,
+        "byte_count": 297,
+        "token_count": 102,
+        "chars_per_token": 2.912,
+        "tokens_per_char": 0.3434
+      },
+      {
+        "encoding": "p50k_base",
+        "sample_id": "non_latin",
+        "label": "Hindi (Devanagari)",
+        "char_count": 235,
+        "byte_count": 621,
+        "token_count": 376,
+        "chars_per_token": 0.625,
+        "tokens_per_char": 1.6
+      }
+    ],
+    "explanation": "Under o200k_base, English prose averages 5.902 characters/token (41 tokens for 242 chars), while Python source code averages 4.125 characters/token (72 tokens for 297 chars, 1.43x the tokens/char of English) due to indentation, punctuation, and snake_case identifiers. The Hindi (Devanagari) sample averages 3.31 characters/token (71 tokens for 235 chars and 621 UTF-8 bytes — 1.78x the tokens/char of English). This divergence shows why character-based heuristics systematically misestimate context budgets and costs for code and non-Latin scripts.",
+    "sample_disclosure": "All three sample texts (English prose, Python source code, Hindi Devanagari) are fixed, versioned constants in backend/app/services/divergence_report.py and returned verbatim in the `measurements[].sample_text` field.",
+    "duration_ms": 1.081
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2027-01-01T08:57:17.609564+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "divergence_report",
+        "encoding": "o200k_base",
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2027-01-01T08:57:17.610735+00:00",
+      "event_type": "divergence_report_generated",
+      "component": "services.divergence_report",
+      "duration_ms": 1.081,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "encoding": "o200k_base",
+        "samples_measured": [
+          "english",
+          "source_code",
+          "non_latin"
+        ],
+        "encodings_in_matrix": [
+          "o200k_base",
+          "cl100k_base",
+          "p50k_base"
+        ],
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2027-01-01T08:57:17.610794+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 1.151,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "divergence_report"
+      }
+    }
+  ]
+}

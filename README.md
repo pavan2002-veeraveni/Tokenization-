@@ -125,18 +125,30 @@ Run from `backend/` using `.\.venv\Scripts\python.exe` (or activated venv):
 ## Automated Tests & Verification
 
 ```powershell
-# Backend unit, boundary, mocked-provider, and API integration tests (offline, no API key needed)
+# Backend unit, regression, CLI, DB, mocked-provider, and API integration tests + coverage gate
 cd backend
-.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m pytest -v --cov=app --cov=tokens --cov-branch --cov-fail-under=85 --cov-report=term-missing
 
-# Frontend typecheck & production build
+# Frontend Vitest unit/component tests + V8 coverage + production build
 cd ..\frontend
+npm run test:coverage
 npm run build
+
+# Playwright real-browser E2E suite (Workflows 1-8 + 9 screenshots)
+npm run test:e2e
 
 # Secret-hygiene scan
 cd ..
 backend\.venv\Scripts\python.exe scripts\secret_scan.py
 ```
+
+### Verified Test & Coverage Summary
+
+- **Backend (`pytest --cov=app --cov=tokens --cov-branch --cov-fail-under=85`):** **`197 passed, 1 warning in 7.53s`** — **`98.27%` combined line + branch coverage** (`1,405` stmts, `12` missed; `270` branches, `13` partial; up from `79%` / `46` tests).
+- **Frontend (`vitest run --coverage`):** **`20 passed / 6 files`** — **`98.75%` statements/lines, `78.4%` branch, `72.85%` functions**.
+- **Playwright Browser E2E (`frontend/e2e/app.spec.ts`):** **`1 passed (10.0s)`** across Workflows 1–8 with zero unexpected console errors and zero mobile `390px` horizontal overflow; **9 genuine full-page screenshots** saved under `evidence/verification/screenshots/`.
+- **Manual QA Log & Defect Retests:** See [`docs/MANUAL_VALIDATION.md`](docs/MANUAL_VALIDATION.md) (`MV-01`–`MV-12`, `DEF-01`–`DEF-05`) and [`docs/testing-and-evidence.md`](docs/testing-and-evidence.md).
+- **Full raw backend test output:** [`evidence/verification/backend-tests/pytest_output.txt`](evidence/verification/backend-tests/pytest_output.txt) · **Frontend output:** [`evidence/verification/frontend-tests/vitest_output.txt`](evidence/verification/frontend-tests/vitest_output.txt).
 
 ### Reproduced Test Output (`pytest -v`)
 
@@ -207,7 +219,7 @@ tests/test_tokens_facade.py::test_tokens_facade_rejects_unknown_model PASSED [10
 ### Reproduced Secret-Hygiene Check Output
 
 ```text
-Scanned 86 text/source files across repository.
+Scanned 142 text/source files across repository.
 PASS: No real secret patterns detected.
 ```
 

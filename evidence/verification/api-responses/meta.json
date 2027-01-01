@@ -1,0 +1,105 @@
+{
+  "version": "1.0.0",
+  "provider_configured": false,
+  "persist_raw_text": false,
+  "encodings": [
+    {
+      "name": "o200k_base",
+      "description": "200k-token BPE vocabulary used by newer GPT-4o / o-series model families.",
+      "model_family": "gpt-4o, gpt-4o-mini (reference)"
+    },
+    {
+      "name": "cl100k_base",
+      "description": "100k-token BPE vocabulary used by GPT-4, GPT-3.5-turbo, and embedding models.",
+      "model_family": "gpt-4, gpt-3.5-turbo (reference)"
+    },
+    {
+      "name": "p50k_base",
+      "description": "50k-token BPE vocabulary used by earlier code and text-davinci-003 models.",
+      "model_family": "code-davinci-002, text-davinci-003 (reference)"
+    }
+  ],
+  "limits": {
+    "max_input_chars": 500000,
+    "max_input_bytes": 1000000,
+    "max_token_budget": 200000,
+    "max_cost_tokens": 100000000,
+    "max_chunk_size": 16384,
+    "max_chunks": 2000,
+    "max_fixture_words": 50000,
+    "provider_timeout_seconds": 10.0,
+    "provider_max_retries": 2,
+    "provider_max_input_tokens_budget": 4000
+  },
+  "pricing": {
+    "schema_version": "1.0.0",
+    "table_version": "2026-fixture-v1",
+    "currency": "USD",
+    "unit": "per_1m_tokens",
+    "disclaimer": "Assessment fixture/default pricing only — not a claim about current live vendor billing rates. Override via PRICING_TABLE_PATH for up-to-date rates.",
+    "models": {
+      "gpt-4o-mini": {
+        "model_id": "gpt-4o-mini",
+        "display_name": "GPT-4o mini (Starter Fixture)",
+        "input_usd_per_1m": 0.15,
+        "output_usd_per_1m": 0.6,
+        "default_encoding": "o200k_base",
+        "price_type": "assessment_fixture",
+        "source": "Topic 1 assessment brief starter example",
+        "as_of": "assessment-brief-fixture"
+      },
+      "gpt-4o": {
+        "model_id": "gpt-4o",
+        "display_name": "GPT-4o (Illustrative Fixture)",
+        "input_usd_per_1m": 2.5,
+        "output_usd_per_1m": 10.0,
+        "default_encoding": "o200k_base",
+        "price_type": "illustrative_fixture",
+        "source": "Illustrative assessment fixture for model comparison (replace via PRICING_TABLE_PATH for live billing)",
+        "as_of": "2024-reference-fixture"
+      },
+      "gpt-3.5-turbo": {
+        "model_id": "gpt-3.5-turbo",
+        "display_name": "GPT-3.5 Turbo (Illustrative Fixture)",
+        "input_usd_per_1m": 0.5,
+        "output_usd_per_1m": 1.5,
+        "default_encoding": "cl100k_base",
+        "price_type": "illustrative_fixture",
+        "source": "Illustrative assessment fixture for legacy encoding comparison (replace via PRICING_TABLE_PATH for live billing)",
+        "as_of": "2024-reference-fixture"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "task_type": "token_count",
+      "title": "1. Token Counts",
+      "cli_command": "python -m app.cli token-count --text \"Hello world\" --encoding o200k_base --compare-all",
+      "test_ref": "backend/tests/test_token_count.py"
+    },
+    {
+      "task_type": "cost_estimate",
+      "title": "2. Cost Estimate",
+      "cli_command": "python -m app.cli cost-estimate --model gpt-4o-mini --input-tokens 10000 --output-tokens 2500",
+      "test_ref": "backend/tests/test_cost_estimate.py"
+    },
+    {
+      "task_type": "safe_truncate",
+      "title": "3. Safe Truncation",
+      "cli_command": "python -m app.cli safe-truncate --text \"Sample text\" --max-tokens 10 --encoding o200k_base",
+      "test_ref": "backend/tests/test_safe_truncate.py"
+    },
+    {
+      "task_type": "chunk_text",
+      "title": "4. Overlapping Chunks",
+      "cli_command": "python -m app.cli chunk-text --use-fixture-50k --chunk-size 512 --overlap 64",
+      "test_ref": "backend/tests/test_chunking.py"
+    },
+    {
+      "task_type": "divergence_report",
+      "title": "5. Divergence Report",
+      "cli_command": "python -m app.cli divergence-report --encoding o200k_base --compare-all",
+      "test_ref": "backend/tests/test_divergence_report.py"
+    }
+  ]
+}

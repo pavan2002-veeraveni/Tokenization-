@@ -34,6 +34,20 @@ def test_agent_loop_changes_behavior_from_tokens_and_usd_budget() -> None:
     assert any(e.event_type == "agent_budget_halt" for e in trace.events)
 
 
+def test_agent_loop_completes_all_steps_within_budget() -> None:
+    res = run_budgeted_agent_loop(
+        goal="Run all steps cleanly.",
+        steps=["One", "Two"],
+        per_step_token_budget=32,
+        expected_output_tokens_per_step=2,
+        total_usd_budget=1.0,
+        max_steps=5,
+    )
+    assert res["steps_executed"] == 2
+    assert res["halted_reason"] is None
+    assert res["behavior_changed_count"] == 0
+
+
 def test_agent_loop_enforces_step_limit() -> None:
     trace = TraceCollector()
     res = run_budgeted_agent_loop(
@@ -50,7 +64,17 @@ def test_agent_loop_enforces_step_limit() -> None:
     assert any(e.event_type == "agent_step_limit_reached" for e in trace.events)
 
 
-def test_agent_loop_rejects_empty_goal() -> None:
+@pytest.mark.parametrize(
+    "kwargs,expected_code",
+    [
+        ({"goal": "", "steps": ["hello"]}, "invalid_goal"),
+        ({"goal": "ok", "steps": []}, "invalid_steps"),
+        ({"goal": "ok", "steps": ["a"], "per_step_token_budget": 0}, "invalid_budget"),
+        ({"goal": "ok", "steps": ["a"], "max_steps": 0}, "invalid_step_limit"),
+        ({"goal": "ok", "steps": ["a"], "total_usd_budget": -0.1}, "invalid_usd_budget"),
+    ],
+)
+def test_agent_loop_rejects_invalid_inputs(kwargs, expected_code: str) -> None:
     with pytest.raises(ValidationError) as exc_info:
-        run_budgeted_agent_loop(goal="", steps=["hello"])
-    assert exc_info.value.code == "invalid_goal"
+        run_budgeted_agent_loop(**kwargs)
+    assert exc_info.value.code == expected_code

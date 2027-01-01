@@ -1,0 +1,82 @@
+{
+  "run_id": "2d772d04-3d8d-4281-8ee1-977ae18be5e4",
+  "task_type": "cost_estimate",
+  "status": "succeeded",
+  "result": {
+    "task_type": "cost_estimate",
+    "is_estimate": true,
+    "label": "Estimated USD (local calculation — not billed provider usage)",
+    "currency": "USD",
+    "model": "gpt-4o-mini",
+    "model_display_name": "GPT-4o mini (Starter Fixture)",
+    "default_encoding": "o200k_base",
+    "input_tokens": 250000,
+    "output_tokens": 50000,
+    "total_tokens": 300000,
+    "rates": {
+      "input_usd_per_1m": 0.15,
+      "output_usd_per_1m": 0.6,
+      "price_type": "assessment_fixture",
+      "source": "Topic 1 assessment brief starter example",
+      "as_of": "assessment-brief-fixture"
+    },
+    "estimated_input_usd": 0.0375,
+    "estimated_output_usd": 0.03,
+    "estimated_total_usd": 0.0675,
+    "pricing_table_version": "2026-fixture-v1",
+    "disclaimer": "Assessment fixture/default pricing only — not a claim about current live vendor billing rates. Override via PRICING_TABLE_PATH for up-to-date rates.",
+    "duration_ms": 0.051
+  },
+  "traces": [
+    {
+      "sequence": 1,
+      "timestamp": "2027-01-01T08:57:16.435254+00:00",
+      "event_type": "run_started",
+      "component": "services.orchestrator",
+      "duration_ms": null,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "cost_estimate",
+        "encoding": null,
+        "implementation_version": "1.0.0"
+      }
+    },
+    {
+      "sequence": 2,
+      "timestamp": "2027-01-01T08:57:16.435376+00:00",
+      "event_type": "cost_estimated",
+      "component": "services.cost_estimate",
+      "duration_ms": 0.051,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {
+        "max_cost_tokens": 100000000,
+        "input_tokens": 250000,
+        "output_tokens": 50000
+      },
+      "details": {
+        "model": "gpt-4o-mini",
+        "pricing_table_version": "2026-fixture-v1",
+        "price_type": "assessment_fixture",
+        "is_estimate": true,
+        "estimated_total_usd": 0.0675,
+        "network_call_made": false
+      }
+    },
+    {
+      "sequence": 3,
+      "timestamp": "2027-01-01T08:57:16.435433+00:00",
+      "event_type": "run_succeeded",
+      "component": "services.orchestrator",
+      "duration_ms": 0.122,
+      "retry_count": 0,
+      "timeout_ms": null,
+      "budget_metadata": {},
+      "details": {
+        "task_type": "cost_estimate"
+      }
+    }
+  ]
+}
