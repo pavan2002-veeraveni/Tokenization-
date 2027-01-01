@@ -348,8 +348,9 @@ jobs:
         id: images
         run: |
           OWNER_LOWER="$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]' | sed 's/[-_]*$//')"
-          echo "backend=${{ env.REGISTRY }}/${OWNER_LOWER}/tokenization-backend" >> "$GITHUB_OUTPUT"
-          echo "frontend=${{ env.REGISTRY }}/${OWNER_LOWER}/tokenization-frontend" >> "$GITHUB_OUTPUT"
+          REPO_LOWER="$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]' | sed 's/[-_]*$//')"
+          echo "backend=${{ env.REGISTRY }}/${OWNER_LOWER}/${REPO_LOWER}-backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=${{ env.REGISTRY }}/${OWNER_LOWER}/${REPO_LOWER}-frontend" >> "$GITHUB_OUTPUT"
 
       - name: Compute backend image tags
         id: meta-backend
